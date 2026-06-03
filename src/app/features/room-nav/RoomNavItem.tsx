@@ -66,6 +66,7 @@ import { webRTCSupported } from '../../utils/rtc';
 import { getJoinRoomStateId } from '../../../client/storage/collections';
 import { isCallRoom } from '../../utils/room';
 import { useMarkAsRead } from '../../hooks/useMarkAsRead';
+import { useFavouriteRooms, useSetFavouriteRoom } from '../../hooks/useFavouriteRooms';
 
 type RoomNavItemMenuProps = {
   roomId: string;
@@ -90,6 +91,14 @@ const RoomNavItemMenu = forwardRef<HTMLDivElement, RoomNavItemMenuProps>(
     const unreadOrNotification = (notifications && notifications.count > 0) || unread;
 
     const [invitePrompt, setInvitePrompt] = useState(false);
+
+    const favourite = useFavouriteRooms().has(roomId);
+    const setFavouriteRoom = useSetFavouriteRoom();
+
+    const handleToggleFavourite = () => {
+      setFavouriteRoom(roomId, !favourite).catch(() => undefined);
+      requestClose();
+    };
 
     const handleMarkAsRead = () => {
       markAsRead();
@@ -124,6 +133,17 @@ const RoomNavItemMenu = forwardRef<HTMLDivElement, RoomNavItemMenuProps>(
           />
         )}
         <Box direction="Column" gap="100" style={{ padding: config.space.S100 }}>
+          <MenuItem
+            onClick={handleToggleFavourite}
+            size="300"
+            after={<Icon size="100" src={Icons.Star} filled={favourite} />}
+            radii="300"
+            aria-pressed={favourite}
+          >
+            <Text style={{ flexGrow: 1 }} as="span" size="T300" truncate>
+              {favourite ? 'Remove from Favourites' : 'Add to Favourites'}
+            </Text>
+          </MenuItem>
           <MenuItem
             onClick={handleMarkAsRead}
             size="300"

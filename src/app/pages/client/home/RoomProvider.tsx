@@ -12,17 +12,18 @@ import { useParams } from 'react-router-dom';
 import { useSelectedRoom } from '../../../hooks/router/useSelectedRoom';
 import { IsDirectRoomProvider, RoomProvider } from '../../../hooks/useRoom';
 import { JoinBeforeNavigate } from '../../../features/join-before-navigate';
-import { useHomeRooms } from './useHomeRooms';
+import { useHomeFavouriteRooms, useHomeRooms } from './useHomeRooms';
 import { useSearchParamsViaServers } from '../../../hooks/router/useSearchParamsViaServers';
 
 export function HomeRouteRoomProvider({ children }: { children: ReactNode }) {
   const rooms = useHomeRooms();
+  const favouriteRooms = useHomeFavouriteRooms();
 
   const { roomIdOrAlias, eventId } = useParams();
   const viaServers = useSearchParamsViaServers();
   const roomId = useSelectedRoom();
 
-  if (!roomId || !rooms.includes(roomId)) {
+  if (!roomId || (!rooms.includes(roomId) && !favouriteRooms.includes(roomId))) {
     return (
       <JoinBeforeNavigate
         roomIdOrAlias={roomIdOrAlias!}
