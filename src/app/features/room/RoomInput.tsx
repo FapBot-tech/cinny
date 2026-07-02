@@ -20,7 +20,20 @@ import { useAtom } from 'jotai';
 import { isKeyHotkey } from 'is-hotkey';
 import { ReactEditor } from 'slate-react';
 import { Editor } from 'slate';
-import { Box, Checkbox, Icon, IconButton, Icons, Line, PopOut, Scroll, Text, config } from 'folds';
+import {
+  Box,
+  Checkbox,
+  Icon,
+  IconButton,
+  Icons,
+  Line,
+  PopOut,
+  Scroll,
+  Text,
+  color,
+  config,
+} from 'folds';
+import { useAccountSuspended } from '../../hooks/useAccountSuspended';
 
 import {
   CustomEditor,
@@ -150,11 +163,10 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
 
     const sendTypingStatus = useTypingStatusUpdater(roomId);
 
-    const [, setHideStickerBtn] = useState(
-      threadId || document.body.clientWidth < 500
-    );
+    const [, setHideStickerBtn] = useState(threadId || document.body.clientWidth < 500);
 
     const isComposing = useComposingCheck();
+    const isSuspended = useAccountSuspended();
 
     const sendMessage = useSendMessage(editor, commands, threadId);
     const sendSticker = useSendStickerMessage(threadId);
@@ -283,6 +295,36 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
       editor.insertNode(createEmoticonElement(key, shortcode));
       moveCursor(editor);
     };
+
+    if (isSuspended) {
+      return (
+        <div ref={ref}>
+          <Box
+            style={{ padding: config.space.S400, backgroundColor: color.Critical.Container }}
+            alignItems="Center"
+            justifyContent="Center"
+            direction="Column"
+            gap="200"
+          >
+            <Text style={{ color: color.Critical.Main }} size="H4">
+              Your account has been suspended.
+            </Text>
+            <Text size="B400">
+              Please check the{' '}
+              <a
+                href="https://moderation.faprealm.com/rules"
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: color.Critical.Main, textDecoration: 'underline' }}
+              >
+                guidelines
+              </a>
+              .
+            </Text>
+          </Box>
+        </div>
+      );
+    }
 
     return (
       <div ref={ref}>
@@ -476,10 +518,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                       size="300"
                       radii="300"
                     >
-                      <Icon
-                        src={Icons.Smile}
-                        filled={!!emojiBoardTab}
-                      />
+                      <Icon src={Icons.Smile} filled={!!emojiBoardTab} />
                     </IconButton>
                   </PopOut>
                 )}

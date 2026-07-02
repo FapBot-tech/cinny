@@ -12,6 +12,11 @@ export const isDeactivatedError = (error: unknown): error is MatrixError =>
   ((error as MatrixError).data?.errcode === ErrorCode.M_USER_DEACTIVATED ||
     (error as MatrixError).status === 401);
 
+export const isSuspendedError = (error: unknown): error is MatrixError =>
+  !!error &&
+  !(error instanceof Error) &&
+  (error as MatrixError).data?.errcode === ErrorCode.M_USER_SUSPENDED;
+
 export function UserDeactivatedDialog() {
   return (
     <Dialog variant="Surface">

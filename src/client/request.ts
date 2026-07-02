@@ -14,6 +14,7 @@ import {
   MatrixRequest,
   MatrixResponseResult,
 } from 'neurone/lib/matrix-request';
+import { suspendedAwareFetch } from './accountSuspended';
 
 export function getJSONRequest(baseUrl: string): MatrixRequest {
   const request = makeRequest(fetch, baseUrl, {
@@ -27,7 +28,7 @@ export function getJSONRequest(baseUrl: string): MatrixRequest {
 }
 
 export function getAuthJSONRequest(baseUrl: string, accessToken: string): MatrixRequest {
-  const request = makeRequest(fetch, baseUrl, {
+  const request = makeRequest(suspendedAwareFetch, baseUrl, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json',

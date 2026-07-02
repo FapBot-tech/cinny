@@ -15,7 +15,7 @@ import { useClient } from '../../hooks/useClient';
 import { getAttemptDelaySec, useRecoveryAttempt } from '../../hooks/useRecoveryAttempt';
 import { useSecondsCountdown } from '../../hooks/useSecondsCountdown';
 import { useNetworkOnlineCallback } from '../../hooks/useNetwork';
-import { isDeactivatedError } from '../../components/UserDeactivatedDialog';
+import { isDeactivatedError, isSuspendedError } from '../../components/UserDeactivatedDialog';
 
 type StatusBarProps = {
   variant: ContainerColorType;
@@ -88,7 +88,7 @@ export function SyncStatus() {
   useNetworkOnlineCallback(handleRecover);
 
   // A deactivated or logged-out account gets its own dialog, not a connection banner.
-  if (isDeactivatedError(currentError)) {
+  if (isDeactivatedError(currentError) || isSuspendedError(currentError)) {
     return null;
   }
 
