@@ -18,13 +18,15 @@ export const AuthLayout = style({
   padding: config.space.S400,
   paddingBottom: 0,
   position: 'relative',
+  backgroundImage: `url('https://moderation.faprealm.com/background/daily')`,
+  backgroundSize: 'cover',
 });
 
 export const AuthCard = style({
   marginTop: '1vh',
   maxWidth: toRem(460),
   width: '100%',
-  backgroundColor: color.Surface.Container,
+  backgroundColor: 'rgba(38, 38, 38, .75)',
   color: color.Surface.OnContainer,
   borderRadius: config.radii.R500,
   boxShadow: config.shadow.E100,

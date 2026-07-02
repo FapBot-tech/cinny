@@ -40,7 +40,8 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
   const alive = useAlive();
   const navigate = useNavigate();
 
-  const [encryption, setEncryption] = useState(true);
+  const [_, setEncryption] = useState(true);
+  const encryption = false; // Permanently disable encryption for direct chats
   const [invalidUserId, setInvalidUserId] = useState(false);
 
   const [createState, create] = useAsyncCallback<
@@ -128,28 +129,6 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
             </Text>
           </Box>
         )}
-      </Box>
-      <Box shrink="No" direction="Column" gap="100">
-        <Text size="L400">Options</Text>
-        <SequenceCard
-          style={{ padding: config.space.S300 }}
-          variant="SurfaceVariant"
-          direction="Column"
-          gap="500"
-        >
-          <SettingTile
-            title="End-to-End Encryption"
-            description="Once this feature is enabled, it can't be disabled after the room is created."
-            after={
-              <Switch
-                variant="Primary"
-                value={encryption}
-                onChange={setEncryption}
-                disabled={disabled}
-              />
-            }
-          />
-        </SequenceCard>
       </Box>
       {error && (
         <Box style={{ color: color.Critical.Main }} alignItems="Center" gap="200">

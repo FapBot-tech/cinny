@@ -11,6 +11,8 @@ import { Box, Button, config, Icon, Icons, Text } from 'folds';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ObjectReader } from 'neurone/lib/utils';
+import Linkify from 'linkify-react';
+import { LINKIFY_OPTS } from '../../plugins/react-custom-html-parser';
 import {
   UserHero,
   UserHeroAvatar,
@@ -44,7 +46,7 @@ import { useRoomCreators } from '../../hooks/useRoomCreators';
 import { useRoomPermissions } from '../../hooks/useRoomPermissions';
 import { useMemberPowerCompare } from '../../hooks/useMemberPowerCompare';
 import { CreatorChip } from './CreatorChip';
-import { getDirectCreatePath, withSearchParam } from '../../pages/pathUtils';
+import { getDirectCreatePath, getDirectRoomPath, withSearchParam } from '../../pages/pathUtils';
 import { DirectCreateSearchParams } from '../../pages/paths';
 import { useRoomMember } from '../../hooks/useRoomMember';
 import { mxcToHttp } from '../../../client/mxcToHttp';
@@ -55,6 +57,9 @@ import {
   usePowerLevelTagsState,
 } from '../../hooks/usePowerLevelTags';
 import { useUserProfile } from '../../hooks/useUserProfile';
+import { getGenderIcon } from '../../utils/gender';
+import { useObservableValue } from '../../hooks/useObservableValue';
+import { useAllJoinedRoomsSet } from '../../hooks/useAllJoinedRoomsSet';
 
 type UserRoomProfileProps = {
   userId: string;
@@ -103,8 +108,27 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
     ? mxcToHttp(ct.session.baseUrl, profile.bannerUrl, useAuthentication).url()
     : profile && avatarUrl;
 
+  const genderId = profile?.gender;
+  const gender = genderId
+    ? genderId.charAt(0).toUpperCase() + genderId.slice(1).replace(/-/g, ' ')
+    : undefined;
+  const aboutMe = profile?.aboutMe;
+
+  const directRoomToUser = useObservableValue(ct.directRoomToUser);
+  const joinedRooms = useAllJoinedRoomsSet();
+
   const handleMessage = () => {
     closeUserRoomProfile();
+
+    // Reuse an existing direct message instead of starting a new one.
+    const dmRoomId = Array.from(directRoomToUser).find(
+      ([rId, dmUserId]) => dmUserId === userId && joinedRooms.has(rId)
+    )?.[0];
+    if (dmRoomId) {
+      navigate(getDirectRoomPath(dmRoomId));
+      return;
+    }
+
     const directSearchParam: DirectCreateSearchParams = {
       userId,
     };
@@ -145,6 +169,23 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
                   />
                 )}
               </Box>
+              {gender && genderId && (
+                <Box alignItems="Center" gap="100">
+                  <Icon size="50" src={getGenderIcon(genderId)} />
+                  <Text size="T200" priority="300">
+                    {gender}
+                  </Text>
+                </Box>
+              )}
+              {aboutMe && (
+                <Text
+                  size="T200"
+                  priority="300"
+                  style={{ wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}
+                >
+                  <Linkify options={LINKIFY_OPTS}>{aboutMe}</Linkify>
+                </Text>
+              )}
               {profile?.biography ? <UserHeroBiography bio={profile.biography} /> : null}
               {profile?.timezone && <UserTimezone timezone={profile.timezone} />}
               <Box alignItems="Center" gap="200" wrap="Wrap">

@@ -24,6 +24,7 @@ import { AutoDiscovery } from './AutoDiscovery';
 import { ClientRootOptions } from './ClientRootOptions';
 import { FlickerText } from '../../styles/Animations.css';
 import { useSession } from '../../hooks/useSessions';
+import { UserDeactivatedGuard } from '../../components/UserDeactivatedDialog';
 
 type ClientRootProps = {
   children: ReactNode;
@@ -103,20 +104,22 @@ export function ClientRoot({ children }: ClientRootProps) {
         )}
         {initState.status === AsyncStatus.Success && (
           <ClientContextProvider value={initState.data.ct}>
-            <InitialSyncSplashScreen>
-              <SyncStatus />
-              <ServerConfigsLoader>
-                {(serverConfigs) => (
-                  <CapabilitiesProvider value={serverConfigs.capabilities ?? {}}>
-                    <MediaConfigProvider value={serverConfigs.mediaConfig ?? {}}>
-                      <AuthMetadataProvider value={serverConfigs.authMetadata}>
-                        {children}
-                      </AuthMetadataProvider>
-                    </MediaConfigProvider>
-                  </CapabilitiesProvider>
-                )}
-              </ServerConfigsLoader>
-            </InitialSyncSplashScreen>
+            <UserDeactivatedGuard>
+              <InitialSyncSplashScreen>
+                <SyncStatus />
+                <ServerConfigsLoader>
+                  {(serverConfigs) => (
+                    <CapabilitiesProvider value={serverConfigs.capabilities ?? {}}>
+                      <MediaConfigProvider value={serverConfigs.mediaConfig ?? {}}>
+                        <AuthMetadataProvider value={serverConfigs.authMetadata}>
+                          {children}
+                        </AuthMetadataProvider>
+                      </MediaConfigProvider>
+                    </CapabilitiesProvider>
+                  )}
+                </ServerConfigsLoader>
+              </InitialSyncSplashScreen>
+            </UserDeactivatedGuard>
           </ClientContextProvider>
         )}
       </SpecVersions>

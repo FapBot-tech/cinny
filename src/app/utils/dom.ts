@@ -196,6 +196,59 @@ export const scrollToBottom = (scrollEl: HTMLElement, behavior?: 'auto' | 'insta
   });
 };
 
+type SmoothScrollState = { rafId: number; cancel: () => void };
+const smoothScrolls = new WeakMap<HTMLElement, SmoothScrollState>();
+
+/** Stops a running smoothScrollToBottom on this element, if any. */
+export const cancelSmoothScrollToBottom = (scrollEl: HTMLElement) => {
+  smoothScrolls.get(scrollEl)?.cancel();
+};
+
+/**
+ * Smoothly scrolls to the bottom and keeps following it while content below
+ * grows (images loading, more messages arriving), unlike the browser's smooth
+ * scroll which stops at the bottom as it was when scrolling started.
+ * The user scrolling with wheel or touch stops it.
+ */
+export const smoothScrollToBottom = (scrollEl: HTMLElement) => {
+  // A running loop already picks up the new scrollHeight each frame.
+  if (smoothScrolls.has(scrollEl)) return;
+
+  const onUserScroll = () => cancelSmoothScrollToBottom(scrollEl);
+  scrollEl.addEventListener('wheel', onUserScroll, { passive: true });
+  scrollEl.addEventListener('touchstart', onUserScroll, { passive: true });
+
+  const state: SmoothScrollState = {
+    rafId: 0,
+    cancel: () => {
+      cancelAnimationFrame(state.rafId);
+      scrollEl.removeEventListener('wheel', onUserScroll);
+      scrollEl.removeEventListener('touchstart', onUserScroll);
+      smoothScrolls.delete(scrollEl);
+    },
+  };
+
+  const step = () => {
+    const target = scrollEl.scrollHeight - scrollEl.offsetHeight;
+    const current = scrollEl.scrollTop;
+    const remaining = target - current;
+
+    if (remaining <= 0.5) {
+      // eslint-disable-next-line no-param-reassign
+      scrollEl.scrollTop = target;
+      state.cancel();
+      return;
+    }
+
+    // eslint-disable-next-line no-param-reassign
+    scrollEl.scrollTop = current + Math.max(remaining * 0.2, 1);
+    state.rafId = requestAnimationFrame(step);
+  };
+
+  smoothScrolls.set(scrollEl, state);
+  state.rafId = requestAnimationFrame(step);
+};
+
 export const copyToClipboard = (text: string) => {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text);

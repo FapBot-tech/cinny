@@ -60,3 +60,12 @@ export const AuthCardContent = style({
 export const AuthFooter = style({
   padding: config.space.S200,
 });
+
+export const CtaButton = style({
+  selectors: {
+    '&:hover': {
+      backgroundColor: `${color.Primary.Main} !important`,
+      color: `${color.Primary.ContainerHover} !important`,
+    },
+  },
+});

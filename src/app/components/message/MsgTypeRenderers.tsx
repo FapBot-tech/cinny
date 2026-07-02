@@ -31,6 +31,8 @@ import { rContent, rEncryptedFile, rInfo } from '../../../client/reader';
 import { UrlPreviewCard, UrlPreviewHolder } from '../url-preview';
 import { testMatrixTo } from '../../plugins/matrix-to';
 import { Code } from '../../styles/CustomHtml.css';
+import { Video } from '../media/Video';
+import { useSetting } from '../../state/hooks/settings';
 
 type TextProps = {
   size?: 'T400' | 'T300' | 'T200';
@@ -131,6 +133,46 @@ function UrlPreview({ body, ts }: UrlPreviewProps) {
   );
 }
 
+const VIDEO_URL_REG = /https?:\/\/[^\s]+\.(mp4|webm)(\?[^\s]*)?/gi;
+
+/**
+ * Plays linked .mp4/.webm files inline (when media auto-load is on) and
+ * skips the URL preview cards for messages that link a video.
+ */
+function UrlPreviewOrVideos({ body, ts, urlPreview }: UrlPreviewProps & { urlPreview?: boolean }) {
+  const [mediaAutoLoad] = useSetting('mediaAutoLoad');
+  const videoUrls = body.match(VIDEO_URL_REG);
+  const hasVideo = !!videoUrls && videoUrls.length > 0;
+
+  return (
+    <>
+      {urlPreview && !hasVideo && <UrlPreview body={body} ts={ts} />}
+      {mediaAutoLoad &&
+        videoUrls?.map((url, idx) => (
+          <Video
+            // eslint-disable-next-line react/no-array-index-key
+            key={url + idx}
+            title="video"
+            src={url}
+            controls
+            autoPlay
+            loop
+            muted
+            style={{
+              width: '100%',
+              maxWidth: '500px',
+              maxHeight: 'clamp(250px, 30vh, 40vh)',
+              marginTop: '0.5em',
+              borderRadius: '8px',
+              display: 'block',
+              background: '#000',
+            }}
+          />
+        ))}
+    </>
+  );
+}
+
 type MTextProps = {
   edited?: boolean;
   content: object;
@@ -173,7 +215,7 @@ export function MText({
         />
         {edited && <MessageEditedContent />}
       </MessageTextBody>
-      {urlPreview && <UrlPreview body={trimmedBody} ts={ts} />}
+      <UrlPreviewOrVideos body={trimmedBody} ts={ts} urlPreview={urlPreview} />
     </>
   );
 }
@@ -221,7 +263,7 @@ export function MEmote({
         />
         {edited && <MessageEditedContent />}
       </MessageTextBody>
-      {urlPreview && <UrlPreview body={trimmedBody} ts={ts} />}
+      <UrlPreviewOrVideos body={trimmedBody} ts={ts} urlPreview={urlPreview} />
     </>
   );
 }
@@ -266,7 +308,7 @@ export function MNotice({
         />
         {edited && <MessageEditedContent />}
       </MessageTextBody>
-      {urlPreview && <UrlPreview body={trimmedBody} ts={ts} />}
+      <UrlPreviewOrVideos body={trimmedBody} ts={ts} urlPreview={urlPreview} />
     </>
   );
 }
@@ -287,24 +329,27 @@ export function MImage({ content, mediaAutoLoad, outlined }: MImageProps) {
   const height = scaleYDimension(rInfo.w(info) || 400, 400, rInfo.h(info) || 400);
 
   return (
-    <Attachment outlined={outlined}>
-      <AttachmentBox
-        style={{
-          height: toRem(height < 48 ? 48 : height),
-        }}
-      >
-        <ImageContent
-          body={rContent.body(content) ?? 'Image'}
-          info={info}
-          mimeType={rInfo.mimetype(info)}
-          url={mxcUrl}
-          encInfo={rContent.file(content)}
-          autoPlay={mediaAutoLoad}
-          markedAsSpoiler={rContent.spoiler(content)}
-          spoilerReason={rContent.spoilerReason(content)}
-        />
-      </AttachmentBox>
-    </Attachment>
+    <Box style={{ maxHeight: 'clamp(250px, 30vh, 40vh)' }}>
+      <Attachment outlined={outlined}>
+        <AttachmentBox
+          style={{
+            height: toRem(height < 48 ? 48 : height),
+            maxHeight: '100%',
+          }}
+        >
+          <ImageContent
+            body={rContent.body(content) ?? 'Image'}
+            info={info}
+            mimeType={rInfo.mimetype(info)}
+            url={mxcUrl}
+            encInfo={rContent.file(content)}
+            autoPlay={mediaAutoLoad}
+            markedAsSpoiler={rContent.spoiler(content)}
+            spoilerReason={rContent.spoilerReason(content)}
+          />
+        </AttachmentBox>
+      </Attachment>
+    </Box>
   );
 }
 

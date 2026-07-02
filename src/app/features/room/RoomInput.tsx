@@ -46,6 +46,7 @@ import {
   composerToDraftAtom,
   getComposerId,
   composerToReplyDraftAtom,
+  UploadItem,
 } from '../../state/room/roomInputDrafts';
 import { UploadCardRenderer } from '../../components/upload-card';
 import {
@@ -73,6 +74,7 @@ import {
   useSendMessage,
   useSendStickerMessage,
   useSendUploadMessage,
+  ReplyToData,
 } from './hooks/useSendMessage';
 import { useRoomMembersAPI } from '../../hooks/useRoomMembers';
 import { FileDropDialog } from './FileDropDialog';
@@ -81,6 +83,7 @@ import { useUploadItems } from './hooks/useUploadItems';
 import { useUploadsAtom } from './hooks/useUploadsAtom';
 import { useObservableValue } from '../../hooks/useObservableValue';
 import { useClient } from '../../hooks/useClient';
+import { UploadSuccess } from '../../state/upload';
 
 interface RoomInputProps {
   editor: Editor;
@@ -147,7 +150,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
 
     const sendTypingStatus = useTypingStatusUpdater(roomId);
 
-    const [hideStickerBtn, setHideStickerBtn] = useState(
+    const [, setHideStickerBtn] = useState(
       threadId || document.body.clientWidth < 500
     );
 
@@ -155,7 +158,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
 
     const sendMessage = useSendMessage(editor, commands, threadId);
     const sendSticker = useSendStickerMessage(threadId);
-    const sendUploads = useSendUploadMessage(dropUploads, threadId);
+    const sendUploadMessage = useSendUploadMessage(dropUploads, threadId);
 
     useElementSizeObserver(
       useCallback(() => fileDropContainerRef.current, [fileDropContainerRef]),
@@ -174,6 +177,37 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
         resetEditorHistory(editor);
       },
       [roomId, editor, setDraft]
+    );
+
+    const getReplyTo = useCallback(
+      (): ReplyToData | undefined =>
+        replyDraft
+          ? {
+              userId: replyDraft.userId,
+              eventId: replyDraft.eventId,
+              ping,
+            }
+          : undefined,
+      [replyDraft, ping]
+    );
+
+    // When files are sent without a text message, the reply goes on the first file.
+    const sendUploads = useCallback(
+      async (items: UploadItem[], uploads: UploadSuccess[]) => {
+        const replyTo = isEmptyEditor(editor) ? getReplyTo() : undefined;
+        if (replyTo) setReplyDraft(undefined);
+        await sendUploadMessage(items, uploads, replyTo);
+      },
+      [editor, getReplyTo, setReplyDraft, sendUploadMessage]
+    );
+
+    const handleStickerSelect = useCallback(
+      (mxc: string, shortcode: string, label: string) => {
+        const replyTo = getReplyTo();
+        if (replyTo) setReplyDraft(undefined);
+        sendSticker(mxc, shortcode, label, replyTo);
+      },
+      [getReplyTo, setReplyDraft, sendSticker]
     );
 
     const submit = useCallback(() => {
@@ -407,7 +441,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                         returnFocusOnDeactivate={false}
                         onEmojiSelect={handleEmoticonSelect}
                         onCustomEmojiSelect={handleEmoticonSelect}
-                        onStickerSelect={sendSticker}
+                        onStickerSelect={handleStickerSelect}
                         requestClose={() => {
                           setEmojiBoardTab((t) => {
                             if (t) {
@@ -420,7 +454,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                       />
                     }
                   >
-                    {!hideStickerBtn && (
+                    {false && (
                       <IconButton
                         aria-pressed={emojiBoardTab === EmojiBoardTab.Sticker}
                         onClick={() => setEmojiBoardTab(EmojiBoardTab.Sticker)}
@@ -436,9 +470,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                     )}
                     <IconButton
                       ref={emojiBtnRef}
-                      aria-pressed={
-                        hideStickerBtn ? !!emojiBoardTab : emojiBoardTab === EmojiBoardTab.Emoji
-                      }
+                      aria-pressed={!!emojiBoardTab}
                       onClick={() => setEmojiBoardTab(EmojiBoardTab.Emoji)}
                       variant="SurfaceVariant"
                       size="300"
@@ -446,9 +478,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                     >
                       <Icon
                         src={Icons.Smile}
-                        filled={
-                          hideStickerBtn ? !!emojiBoardTab : emojiBoardTab === EmojiBoardTab.Emoji
-                        }
+                        filled={!!emojiBoardTab}
                       />
                     </IconButton>
                   </PopOut>

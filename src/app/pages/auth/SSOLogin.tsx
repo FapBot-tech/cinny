@@ -10,6 +10,7 @@ Please see LICENSE file in root of repository for full details.
 import { Avatar, AvatarImage, Box, Button, Text } from 'folds';
 import { IdentityProvider } from 'neurone/lib/api/types';
 import React from 'react';
+import * as styles from './styles.css';
 import { useAutoDiscoveryInfo } from '../../hooks/useAutoDiscoveryInfo';
 import { mxcToHttp } from '../../../client/mxcToHttp';
 
@@ -92,6 +93,7 @@ export function SSOLogin({ providers, redirectUrl, action, saveScreenSpace }: SS
 
           return (
             <Button
+              className={styles.CtaButton}
               style={{ width: '100%' }}
               key={id}
               as="a"
@@ -116,6 +118,7 @@ export function SSOLogin({ providers, redirectUrl, action, saveScreenSpace }: SS
         })
       ) : (
         <Button
+          className={styles.CtaButton}
           style={{ width: '100%' }}
           as="a"
           href={getSSOIdUrl()}

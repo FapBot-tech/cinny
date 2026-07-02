@@ -148,6 +148,8 @@ export const VideoContent = as<'div', VideoContentProps>(
               onError={handleError}
               autoPlay
               controls
+              loop
+              muted
             />
           </Box>
         )}

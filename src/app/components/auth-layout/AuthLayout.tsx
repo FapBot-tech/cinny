@@ -12,7 +12,6 @@ import { Box, Header, Scroll } from 'folds';
 import classNames from 'classnames';
 
 import * as css from './styles.css';
-import * as PatternsCss from '../../styles/Patterns.css';
 import CinnySVG from '../../../../public/res/svg/cinny.svg';
 import { AuthFooter } from './AuthFooter';
 
@@ -29,7 +28,7 @@ export function AuthLayout({ center, header, children }: AuthLayoutProps) {
   return (
     <Scroll variant="Background" visibility="Hover" size="0" hideTrack>
       <Box
-        className={classNames(css.AuthLayout, PatternsCss.BackgroundDotPattern)}
+        className={classNames(css.AuthLayout)}
         direction="Column"
         alignItems="Center"
         gap="400"

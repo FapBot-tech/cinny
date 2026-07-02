@@ -10,7 +10,7 @@ Please see LICENSE file in root of repository for full details.
 @font-face {
   font-family: Twemoji;
   src: url('../public/font/Twemoji.Mozilla.v15.1.0.woff2'),
-    url('../public/font/Twemoji.Mozilla.v15.1.0.ttf');
+  url('../public/font/Twemoji.Mozilla.v15.1.0.ttf');
   font-display: swap;
 }
 

@@ -11,18 +11,13 @@ import React, { ReactNode, useEffect } from 'react';
 import { configClass, varsClass } from 'folds';
 import {
   DarkTheme,
-  LightTheme,
   ThemeContextProvider,
-  ThemeKind,
   useActiveTheme,
-  useSystemThemeKind,
 } from '../hooks/useTheme';
 import { useSetting } from '../state/hooks/settings';
 import { ContainerColor } from '../styles/ContainerColor.css';
 
 export const useUnauthThemeManager = () => {
-  const systemThemeKind = useSystemThemeKind();
-
   useEffect(() => {
     document.documentElement.className = '';
     document.documentElement.classList.add(
@@ -30,13 +25,8 @@ export const useUnauthThemeManager = () => {
       varsClass,
       ...ContainerColor({ variant: 'Background' }).split(' ')
     );
-    if (systemThemeKind === ThemeKind.Dark) {
-      document.documentElement.classList.add(...DarkTheme.classNames);
-    }
-    if (systemThemeKind === ThemeKind.Light) {
-      document.documentElement.classList.add(...LightTheme.classNames);
-    }
-  }, [systemThemeKind]);
+    document.documentElement.classList.add(...DarkTheme.classNames);
+  }, []);
 };
 
 export function AuthRouteThemeManager({ children }: { children: ReactNode }) {

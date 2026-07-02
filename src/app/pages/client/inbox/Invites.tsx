@@ -53,7 +53,6 @@ import { AsyncStatus, useAsyncCallback } from '../../../hooks/useAsyncCallback';
 import { useRoomNavigate } from '../../../hooks/useRoomNavigate';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { BackRouteHandler } from '../../../components/BackRouteHandler';
-import { testBadWords } from '../../../plugins/bad-words';
 import { allRoomsAtom } from '../../../state/room-list/roomList';
 import { getIgnoredUsersContent, useIgnoredUsers } from '../../../hooks/useIgnoredUsers';
 import { useReportRoomSupported } from '../../../hooks/useReportRoomSupported';
@@ -67,13 +66,6 @@ import { AccountDataType } from '../../../../types/matrix/accountData';
 import { deleteInviteRooms } from '../../../../client/syncWriter/utils';
 
 const COMPACT_CARD_WIDTH = 548;
-
-const hasBadWords = (invite: InviteData): boolean =>
-  testBadWords(invite.roomName) ||
-  testBadWords(invite.roomTopic ?? '') ||
-  testBadWords(invite.senderName) ||
-  testBadWords(invite.senderId) ||
-  testBadWords(invite.reason || '');
 
 type NavigateHandler = (roomId: string, space: boolean) => void;
 
@@ -688,7 +680,7 @@ export function Invites() {
         (memberObj) => ObjectReader.string(memberObj.event.content, 'membership') === Membership.Ban
       );
 
-      if (hasBadWords(invite) || banned) {
+      if (banned) {
         spam.push(invite);
         return;
       }

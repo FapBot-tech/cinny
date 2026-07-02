@@ -70,12 +70,21 @@ import { CallStatusRenderer } from '../features/call-status';
 import { CallEmbedProvider } from '../components/CallEmbedProvider';
 import { AccountSelector, ClientAccountSelector } from './AccountSelector';
 
+import { PlausibleTracker } from '../components/PlausibleTracker';
+
 export const createRouter = (clientConfig: ClientConfig, screenSize: ScreenSize) => {
   const { hashRouter } = clientConfig;
   const mobile = screenSize === ScreenSize.Mobile;
 
   const routes = createRoutesFromElements(
-    <Route>
+    <Route
+      element={
+        <>
+          <PlausibleTracker />
+          <Outlet />
+        </>
+      }
+    >
       <Route index element={<AccountSelector />} />
       <Route element={<AuthRoot />}>
         <Route path={LOGIN_PATH} element={<Login />} />

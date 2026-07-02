@@ -32,6 +32,7 @@ import { BlockType } from './types';
 import { RenderElement, RenderLeaf } from './Elements';
 import * as css from './Editor.css';
 import { toggleKeyboardShortcut } from './keyboard';
+import { isAndroid } from '../../utils/user-agent';
 
 const withInline = (editor: Editor): Editor => {
   const { isInline } = editor;
@@ -160,6 +161,9 @@ export const CustomEditor = forwardRef<HTMLDivElement, CustomEditorProps>(
                 onKeyDown={handleKeydown}
                 onKeyUp={onKeyUp}
                 onPaste={onPaste}
+                autoCapitalize={isAndroid() ? 'none' : undefined}
+                autoCorrect={isAndroid() ? 'off' : undefined}
+                spellCheck={isAndroid() ? false : undefined}
               />
             </Scroll>
             {after && (

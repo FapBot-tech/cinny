@@ -89,6 +89,28 @@ export type ReplyToData = {
 
 export type SendMessageCallback = (replyTo?: ReplyToData) => void;
 
+/**
+ * Build the m.relates_to for a non-text message (upload, sticker),
+ * replying to `replyTo` and staying inside `threadId` when given.
+ */
+const getMediaRelatesTo = (
+  replyTo?: ReplyToData,
+  threadId?: string
+): MessageContent['m.relates_to'] | undefined => {
+  if (threadId) {
+    return {
+      event_id: threadId,
+      rel_type: RelationType.Thread,
+      'm.in_reply_to': { event_id: replyTo?.eventId ?? threadId },
+      is_falling_back: !replyTo,
+    };
+  }
+  if (replyTo) {
+    return { 'm.in_reply_to': { event_id: replyTo.eventId } };
+  }
+  return undefined;
+};
+
 export const useSendMessage = (
   editor: Editor,
   commands: CommandRecord,
@@ -207,7 +229,12 @@ export const useSendStickerMessage = (threadId?: string) => {
 
   const sendLocalMessage = useSendLocalMessage();
 
-  const sendSticker = async (mxc: string, shortcode: string, label: string) => {
+  const sendSticker = async (
+    mxc: string,
+    shortcode: string,
+    label: string,
+    replyTo?: ReplyToData
+  ) => {
     const stickerUrl = mxcToHttp(ct.session.baseUrl, mxc, useAuthentication).url();
     if (!stickerUrl) return;
 
@@ -220,13 +247,9 @@ export const useSendStickerMessage = (threadId?: string) => {
       url: mxc,
       info,
     };
-    if (threadId) {
-      content['m.relates_to'] = {
-        event_id: threadId,
-        rel_type: RelationType.Thread,
-        'm.in_reply_to': { event_id: threadId },
-        is_falling_back: true,
-      };
+    const relatesTo = getMediaRelatesTo(replyTo, threadId);
+    if (relatesTo) {
+      content['m.relates_to'] = relatesTo;
     }
 
     const localMessage = new LocalMessage(roomId, MessageEvent.Sticker, content);
@@ -245,7 +268,15 @@ export const useSendUploadMessage = (
 
   const sendLocalMessage = useSendLocalMessage();
 
-  const sendUpload = async (uploadItems: UploadItem[], uploads: UploadSuccess[]) => {
+  /**
+   * `replyTo` is attached to the first upload only, so a batch of files
+   * shows up as one reply followed by the rest of the files.
+   */
+  const sendUpload = async (
+    uploadItems: UploadItem[],
+    uploads: UploadSuccess[],
+    replyTo?: ReplyToData
+  ) => {
     const contentsPromises = uploads.map(async (upload) => {
       const fileItem = uploadItems.find((f) => f.file === upload.file);
       if (!fileItem) throw new Error('Broken upload');
@@ -264,15 +295,11 @@ export const useSendUploadMessage = (
     dropUploads(uploads);
     const contents = fulfilledPromiseSettledResult(await Promise.allSettled(contentsPromises));
 
-    contents.forEach((c) => {
+    contents.forEach((c, index) => {
       const content = { ...c };
-      if (threadId) {
-        content['m.relates_to'] = {
-          event_id: threadId,
-          rel_type: RelationType.Thread,
-          'm.in_reply_to': { event_id: threadId },
-          is_falling_back: true,
-        };
+      const relatesTo = getMediaRelatesTo(index === 0 ? replyTo : undefined, threadId);
+      if (relatesTo) {
+        content['m.relates_to'] = relatesTo;
       }
 
       const localMessage = new LocalMessage(roomId, MessageEvent.RoomMessage, content);

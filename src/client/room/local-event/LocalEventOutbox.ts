@@ -9,9 +9,19 @@ Please see LICENSE file in root of repository for full details.
 
 import { ObservableValue } from 'neurone/lib/utils/observable';
 import { MessageEventWithoutRoomId } from 'neurone/lib/api/types';
-import { EventSenderSuccess, LocalEventSender } from './LocalEventSender';
+import { EventSenderError, EventSenderSuccess, LocalEventSender } from './LocalEventSender';
 import { randomStr } from '../../../app/utils/common';
 import { rUnsigned } from '../../reader';
+
+/**
+ * The homeserver rejects some events (e.g. file uploads in direct messages)
+ * with a 403 "file sharing is disabled" error. Those can never succeed on
+ * retry, so the local echo is dropped instead of being shown as failed.
+ */
+const isFileSharingDisabledError = (state: unknown): boolean =>
+  state instanceof EventSenderError &&
+  state.error?.status === 403 &&
+  !!state.error.data?.error?.toLowerCase().includes('file sharing is disabled');
 
 export class LocalEventOutbox {
   private readonly publishKey = randomStr();
@@ -30,6 +40,13 @@ export class LocalEventOutbox {
     const n = this.items.filter((s) => s !== sender);
     n.push(sender);
     this.senders.publish(this.publishKey, n);
+
+    const unsubscribe = sender.state.subscribe((state) => {
+      if (isFileSharingDisabledError(state)) {
+        unsubscribe();
+        this.remove(sender);
+      }
+    });
 
     return sender;
   }

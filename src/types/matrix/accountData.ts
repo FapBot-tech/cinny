@@ -35,6 +35,11 @@ export enum AccountDataType {
 
   ElementRecentEmoji = 'io.element.recent_emoji',
 
+  /** Own gender, also published as an extended profile field of the same name. */
+  CinnyGender = 'in.cinny.gender',
+  /** Own "About me", also published as an extended profile field of the same name. */
+  CinnyAboutMe = 'in.cinny.about_me',
+
   PoniesUserEmotes = 'im.ponies.user_emotes',
   PoniesEmoteRooms = 'im.ponies.emote_rooms',
 

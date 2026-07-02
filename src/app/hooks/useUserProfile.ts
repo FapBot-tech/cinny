@@ -13,6 +13,7 @@ import { getProfile, GetProfileOK } from 'neurone/lib/api/matrix/client/v3/profi
 import { MatrixRequest, parseMatrixResp } from 'neurone/lib/matrix-request';
 import { ObjectReader } from 'neurone/lib/utils';
 import { useClient } from './useClient';
+import { ExtendedProfileField, LEGACY_GENDER_FIELD } from './useExtendedProfile';
 
 export type UserPronoun = {
   grammaticalGender?: string;
@@ -32,6 +33,9 @@ export type UserProfile = {
   timezone?: string;
   pronouns?: UserPronoun[];
   biography?: UserBiography;
+  /** FapRealm gender id, see utils/gender. */
+  gender?: string;
+  aboutMe?: string;
 };
 
 export const useUserProfileRequest = (
@@ -79,6 +83,10 @@ export const useUserProfileRequest = (
             summary: ObjectReader.string(p, 'summary'),
           }))
         : undefined,
+      gender:
+        ObjectReader.string(profile, ExtendedProfileField.Gender) ??
+        ObjectReader.string(profile, LEGACY_GENDER_FIELD),
+      aboutMe: ObjectReader.string(profile, ExtendedProfileField.AboutMe),
       biography: bioBody
         ? {
             body: bioBody,

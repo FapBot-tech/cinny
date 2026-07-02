@@ -138,7 +138,7 @@ export function AuthRoot() {
         <Box grow="Yes" direction="Row" gap="300" alignItems="Center">
           <AuthLogo />
           <Box grow="Yes">
-            <Text size="H3">Cinny</Text>
+            <Text size="H3">FapRealm Login</Text>
           </Box>
           {sessions.length > 0 && (
             <Chip
@@ -154,7 +154,7 @@ export function AuthRoot() {
         </Box>
       }
     >
-      <Box direction="Column" gap="100">
+      <Box direction="Column" gap="100" style={{ display: 'none' }}>
         <Text as="label" size="L400" priority="300">
           Homeserver
         </Text>

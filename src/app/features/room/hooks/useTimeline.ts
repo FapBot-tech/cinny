@@ -25,7 +25,12 @@ import { ReactEditor } from 'slate-react';
 import { isKeyHotkey } from 'is-hotkey';
 import { MessageEventWithoutRoomId } from 'neurone/lib/api/types';
 import { ObservableValue } from 'neurone/lib/utils/observable';
-import { editableActiveElement, scrollToBottom } from '../../../utils/dom';
+import {
+  cancelSmoothScrollToBottom,
+  editableActiveElement,
+  scrollToBottom,
+  smoothScrollToBottom,
+} from '../../../utils/dom';
 import { MessageBatch, RangeInfo } from '../../../../client/room/messages';
 import { getResizeObserverEntry, useResizeObserver } from '../../../hooks/useResizeObserver';
 import {
@@ -220,7 +225,12 @@ export const useTimelineContainerResizeStickBottom = (
           const batchChange = timeline.batch.read.change;
           const liveEnd = timeline.batch.read.next.end;
           const messageArrived = liveEnd && batchChange.type === 'Grow' && batchChange.dir === 'f';
-          scrollToBottom(scrollElement, messageArrived ? 'smooth' : 'instant');
+          if (messageArrived) {
+            smoothScrollToBottom(scrollElement);
+          } else {
+            cancelSmoothScrollToBottom(scrollElement);
+            scrollToBottom(scrollElement, 'instant');
+          }
         }
       };
     }, [timeline, getContainerElement, getScrollElement, atBottomObservable]),

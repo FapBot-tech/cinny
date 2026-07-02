@@ -13,7 +13,6 @@ import React, {
   useCallback,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 import {
   Avatar,
@@ -72,6 +71,8 @@ import { mxcToHttp } from '../../../client/mxcToHttp';
 import { usePendingMembers } from '../../hooks/usePendingMembers';
 import { useUserPresence } from '../../hooks/useUserPresence';
 import { AvatarPresence, PresenceBadge } from '../../components/presence';
+import { useUserProfile } from '../../hooks/useUserProfile';
+import { getGenderAbbreviation } from '../../utils/gender';
 
 type MemberDrawerHeaderProps = {
   memberCount: number;
@@ -135,6 +136,7 @@ function MemberItem({
   typing,
 }: MemberItemProps) {
   const presence = useUserPresence(member.userId);
+  const genderId = useUserProfile(member.userId)?.gender;
 
   const name = getName(member.userId);
   const avatarMxcUrl = getAvatar(member.userId);
@@ -178,9 +180,19 @@ function MemberItem({
       }
     >
       <Box grow="Yes" direction="Column">
-        <Text size="T300" truncate>
-          {name}
-        </Text>
+        <Box alignItems="Center" justifyContent="SpaceBetween" gap="300">
+          <Text size="T300" truncate>
+            {name}
+          </Text>
+          {genderId && (
+            <Box shrink="No" alignItems="Center" gap="100">
+              <Text size="T200" priority="300">
+                {getGenderAbbreviation(genderId)}
+              </Text>
+              <Icon className={css.GenderIcon} src={Icons.User} />
+            </Box>
+          )}
+        </Box>
         {presence?.status && (
           <Text size="T200" priority="300" truncate>
             {presence.status}
@@ -225,7 +237,7 @@ export function MembersDrawer() {
   const membershipFilterMenu = useMembershipFilterMenu(membersAPI.getMembership);
   const sortFilterMenu = useMemberSortMenu(membersAPI.getName);
   const [sortFilterIndex, setSortFilterIndex] = useSetting('memberSortFilterIndex');
-  const [membershipFilterIndex, setMembershipFilterIndex] = useState(0);
+  const [membershipFilterIndex, setMembershipFilterIndex] = useSetting('membershipFilterIndex');
 
   const membershipFilter = useMembershipFilter(membershipFilterIndex, membershipFilterMenu);
   const memberSort = useMemberSort(sortFilterIndex, sortFilterMenu);

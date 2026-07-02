@@ -8,8 +8,8 @@ Please see LICENSE file in root of repository for full details.
 */
 
 import React, { useMemo } from 'react';
-import { Box, Text, color } from 'folds';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Box, Button, Text, color } from 'folds';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthFlows } from '../../../hooks/useAuthFlows';
 import { useAuthServer } from '../../../hooks/useAuthServer';
 import { useParsedLoginFlows } from '../../../hooks/useParsedLoginFlows';
@@ -17,6 +17,7 @@ import { PasswordLoginForm } from './PasswordLoginForm';
 import { SSOLogin } from '../SSOLogin';
 import { TokenLogin } from './TokenLogin';
 import { OrDivider } from '../../../components/OrDivider';
+import * as styles from '../styles.css';
 import { getLoginPath, getRegisterPath, withSearchParam } from '../../pathUtils';
 import { usePathWithOrigin } from '../../../hooks/usePathWithOrigin';
 import { LoginPathSearchParams } from '../../paths';
@@ -43,6 +44,7 @@ const useLoginSearchParams = (searchParams: URLSearchParams): LoginPathSearchPar
   );
 
 export function Login() {
+  const navigate = useNavigate();
   const server = useAuthServer();
   const { hashRouter } = useClientConfig();
   const { loginFlows } = useAuthFlows();
@@ -63,9 +65,13 @@ export function Login() {
   const parsedFlows = useParsedLoginFlows(loginFlows.flows ?? []);
 
   return (
-    <Box direction="Column" gap="500">
+    <Box direction="Column" gap="400">
       <Text size="H2" priority="400">
         Login
+      </Text>
+      <Text priority="300">
+        Welcome to FapRealm. Join our vibrant, moderated community for real-time adult chat and
+        erotic roleplay. A safe, respectful space to connect and explore.
       </Text>
       {parsedFlows.token && loginSearchParams.loginToken && (
         <TokenLogin token={loginSearchParams.loginToken} />
@@ -76,7 +82,6 @@ export function Login() {
             defaultUsername={loginSearchParams.username}
             defaultEmail={loginSearchParams.email}
           />
-          <span data-spacing-node />
           {parsedFlows.sso && <OrDivider />}
         </>
       )}
@@ -99,9 +104,22 @@ export function Login() {
           <span data-spacing-node />
         </>
       )}
-      <Text size="T300" align="Center">
-        Do not have an account? <Link to={getRegisterPath(server)}>Register</Link>
-      </Text>
+      <Box direction="Column" gap="200" alignItems="Center">
+        <OrDivider />
+        <Button
+          className={styles.CtaButton}
+          style={{ width: '100%' }}
+          variant="Secondary"
+          fill="None"
+          outlined
+          size="500"
+          onClick={() => navigate(getRegisterPath(server))}
+        >
+          <Text as="span" size="B500">
+            Create an account
+          </Text>
+        </Button>
+      </Box>
     </Box>
   );
 }
