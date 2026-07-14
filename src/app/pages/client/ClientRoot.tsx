@@ -16,6 +16,7 @@ import { MediaConfigProvider } from '../../hooks/useMediaConfig';
 import { SpecVersions } from './SpecVersions';
 import { AsyncStatus, useAsyncCallback } from '../../hooks/useAsyncCallback';
 import { SyncStatus } from './SyncStatus';
+import { SettingsSync } from '../../components/SettingsSync';
 import { AuthMetadataProvider } from '../../hooks/useAuthMetadata';
 import { initializeClient, InitializeClientResult } from '../../../client/initialize';
 import { ClientContextProvider } from '../../hooks/useClient';
@@ -107,6 +108,7 @@ export function ClientRoot({ children }: ClientRootProps) {
             <UserDeactivatedGuard>
               <InitialSyncSplashScreen>
                 <SyncStatus />
+                <SettingsSync />
                 <ServerConfigsLoader>
                   {(serverConfigs) => (
                     <CapabilitiesProvider value={serverConfigs.capabilities ?? {}}>
