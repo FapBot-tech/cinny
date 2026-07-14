@@ -36,7 +36,10 @@ export interface Settings {
   threadEditorToolbar: boolean;
   twitterEmoji: boolean;
   pageZoom: number;
-  hideActivity: boolean;
+  /** @deprecated replaced by sendTypingNotifications and sendReadReceipts */
+  hideActivity?: boolean;
+  sendTypingNotifications: boolean;
+  sendReadReceipts: boolean;
   roomListShowAvatar: boolean;
   roomListByActivity: boolean;
 
@@ -73,7 +76,8 @@ const defaultSettings: Settings = {
   threadEditorToolbar: false,
   twitterEmoji: false,
   pageZoom: 100,
-  hideActivity: false,
+  sendTypingNotifications: true,
+  sendReadReceipts: true,
   roomListShowAvatar: false,
   roomListByActivity: false,
 
@@ -116,7 +120,22 @@ export const makeSettingsAtom = (userId: string): SettingsAtom => {
       }
       // end of migration
 
-      return getLocalStorageItem<Settings>(key, migrateSettings);
+      const stored = getLocalStorageItem<Settings>(key, migrateSettings);
+      // fill in settings added after the stored copy was written
+      const settings: Settings = { ...defaultSettings, ...stored };
+
+      // migrate the combined hideActivity switch into its two replacements
+      if (stored.hideActivity !== undefined) {
+        if (stored.sendTypingNotifications === undefined) {
+          settings.sendTypingNotifications = !stored.hideActivity;
+        }
+        if (stored.sendReadReceipts === undefined) {
+          settings.sendReadReceipts = !stored.hideActivity;
+        }
+        delete settings.hideActivity;
+      }
+
+      return settings;
     },
     (key, settings) => {
       setLocalStorageItem(key, settings);

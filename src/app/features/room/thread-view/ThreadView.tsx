@@ -42,7 +42,7 @@ export function ThreadView({
   const editor = useEditor();
   const threadInputRef = useRef<HTMLDivElement>(null);
   const threadViewRef = useRef<HTMLDivElement>(null);
-  const [hideActivity] = useSetting('hideActivity');
+  const [sendReadReceipts] = useSetting('sendReadReceipts');
   const roomId = useRoom();
 
   const canMessage = useCanMessage();
@@ -115,7 +115,7 @@ export function ThreadView({
             </RoomInputPlaceholder>
           )}
         </div>
-        {hideActivity ? (
+        {!sendReadReceipts ? (
           <FollowingMembersPlaceholder />
         ) : (
           <ThreadViewFollowing threadTimeline={threadTimeline} />

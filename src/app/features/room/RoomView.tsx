@@ -36,7 +36,7 @@ export function RoomView({ eventId, timeline, threadFocusRef }: RoomViewProps) {
   const roomInputRef = useRef<HTMLDivElement>(null);
   const roomViewRef = useRef<HTMLDivElement>(null);
 
-  const [hideActivity] = useSetting('hideActivity');
+  const [sendReadReceipts] = useSetting('sendReadReceipts');
 
   const roomId = useRoom();
   const editor = useEditor();
@@ -85,7 +85,7 @@ export function RoomView({ eventId, timeline, threadFocusRef }: RoomViewProps) {
             </>
           )}
         </div>
-        {hideActivity ? <FollowingMembersPlaceholder /> : <RoomViewFollowing />}
+        {!sendReadReceipts ? <FollowingMembersPlaceholder /> : <RoomViewFollowing />}
       </Box>
     </Page>
   );

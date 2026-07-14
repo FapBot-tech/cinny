@@ -743,10 +743,43 @@ function RoomList() {
   );
 }
 
+function Activity() {
+  const [sendTypingNotifications, setSendTypingNotifications] =
+    useSetting('sendTypingNotifications');
+  const [sendReadReceipts, setSendReadReceipts] = useSetting('sendReadReceipts');
+
+  return (
+    <Box direction="Column" gap="100">
+      <Text size="L400">Activity</Text>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Typing notifications"
+          description="Send and receive typing notifications."
+          after={
+            <Switch
+              variant="Primary"
+              value={sendTypingNotifications}
+              onChange={setSendTypingNotifications}
+            />
+          }
+        />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Read receipts"
+          description="Send public read receipts. If disabled, you will still send private receipts to keep your own account in sync."
+          after={
+            <Switch variant="Primary" value={sendReadReceipts} onChange={setSendReadReceipts} />
+          }
+        />
+      </SequenceCard>
+    </Box>
+  );
+}
+
 function Editor() {
   const [enterForNewline, setEnterForNewline] = useSetting('enterForNewline');
   const [isMarkdown, setIsMarkdown] = useSetting('isMarkdown');
-  const [hideActivity, setHideActivity] = useSetting('hideActivity');
 
   return (
     <Box direction="Column" gap="100">
@@ -764,13 +797,6 @@ function Editor() {
         <SettingTile
           title="Markdown Formatting"
           after={<Switch variant="Primary" value={isMarkdown} onChange={setIsMarkdown} />}
-        />
-      </SequenceCard>
-      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
-        <SettingTile
-          title="Hide Typing & Read Receipts"
-          description="Turn off both typing status and read receipts to keep your activity private."
-          after={<Switch variant="Primary" value={hideActivity} onChange={setHideActivity} />}
         />
       </SequenceCard>
     </Box>
@@ -1023,6 +1049,7 @@ export function General({ requestClose }: GeneralProps) {
               <Appearance />
               <DateAndTime />
               <RoomList />
+              <Activity />
               <Editor />
               <Messages />
             </Box>

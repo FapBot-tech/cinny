@@ -22,11 +22,11 @@ export const useBindRoomIdToTypingMembersAtom = (
   typingMembersAtom: typeof roomIdToTypingMembersAtom
 ) => {
   const setTypingMembers = useSetAtom(typingMembersAtom);
-  const [hideActivity] = useSetting('hideActivity');
+  const [sendTypingNotifications] = useSetting('sendTypingNotifications');
 
   useEffect(() => {
     const unsubscribe = ct.sync.observable.subscribe((syncValue) => {
-      if (hideActivity) {
+      if (!sendTypingNotifications) {
         setTypingMembers(new Map());
         return;
       }
@@ -50,5 +50,5 @@ export const useBindRoomIdToTypingMembersAtom = (
     });
 
     return unsubscribe;
-  }, [ct, setTypingMembers, hideActivity]);
+  }, [ct, setTypingMembers, sendTypingNotifications]);
 };

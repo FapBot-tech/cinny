@@ -110,7 +110,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
     const encryptedRooms = useObservableValue(ct.encryptedRooms);
 
     const [enterForNewline] = useSetting('enterForNewline');
-    const [hideActivity] = useSetting('hideActivity');
+    const [sendTypingNotifications] = useSetting('sendTypingNotifications');
     const [legacyUsernameColor] = useSetting('legacyUsernameColor');
     const [ping, setPing] = useState(true);
 
@@ -273,7 +273,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
           return;
         }
 
-        if (!hideActivity) {
+        if (sendTypingNotifications) {
           sendTypingStatus(!isEmptyEditor(editor));
         }
 
@@ -283,7 +283,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
           : undefined;
         setAutocompleteQuery(query);
       },
-      [editor, sendTypingStatus, hideActivity]
+      [editor, sendTypingStatus, sendTypingNotifications]
     );
 
     const handleCloseAutocomplete = useCallback(() => {

@@ -133,7 +133,7 @@ export function TimelineView({ timeline, threadInputRef, editor, eventId }: Time
   const encryptedRooms = useObservableValue(ct.encryptedRooms);
 
   const {
-    hideActivity,
+    sendReadReceipts,
     messageLayout,
     messageSpacing,
     legacyUsernameColor,
@@ -366,7 +366,7 @@ export function TimelineView({ timeline, threadInputRef, editor, eventId }: Time
         onReactionToggle={handleAddReaction}
         onEditId={handleEdit}
         redacted={redacted.has(event.event_id)}
-        hideReadReceipts={hideActivity}
+        hideReadReceipts={!sendReadReceipts}
         showDeveloperTools={developerTools}
         memberPowerTag={getMemberPowerTag(event.sender)}
         accessibleTagColors={accessiblePowerTagColors}

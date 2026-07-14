@@ -112,7 +112,7 @@ export function RoomTimeline({ eventId, roomInputRef, editor, timeline }: RoomTi
   const encryptedRooms = useObservableValue(ct.encryptedRooms);
 
   const {
-    hideActivity,
+    sendReadReceipts,
     messageLayout,
     messageSpacing,
     legacyUsernameColor,
@@ -399,7 +399,7 @@ export function RoomTimeline({ eventId, roomInputRef, editor, timeline }: RoomTi
         onReactionToggle={handleAddReaction}
         onEditId={handleEdit}
         redacted={redacted.has(event.event_id)}
-        hideReadReceipts={hideActivity}
+        hideReadReceipts={!sendReadReceipts}
         showDeveloperTools={developerTools}
         memberPowerTag={getMemberPowerTag(event.sender)}
         accessibleTagColors={accessiblePowerTagColors}

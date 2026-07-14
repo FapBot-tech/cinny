@@ -33,7 +33,7 @@ const getLatestTimelineEvent = (ct: ClientContext, roomId: string, threadId?: st
 
 export const useMarkAsRead = (roomId: string, threadId?: string) => {
   const ct = useClient();
-  const { hideActivity } = useSettings();
+  const { sendReadReceipts } = useSettings();
 
   const clearNotificationCount = useCallback(async () => {
     if (threadId) {
@@ -63,7 +63,7 @@ export const useMarkAsRead = (roomId: string, threadId?: string) => {
       await clearNotificationCount();
       await ct.readMarker.markAsRead(
         roomId,
-        hideActivity ? 'm.read.private' : 'm.read',
+        sendReadReceipts ? 'm.read' : 'm.read.private',
         latestEvent?.event_id,
         threadId
       );
@@ -78,11 +78,11 @@ export const useMarkAsRead = (roomId: string, threadId?: string) => {
 
     await ct.readMarker.markAsRead(
       roomId,
-      hideActivity ? 'm.read.private' : 'm.read',
+      sendReadReceipts ? 'm.read' : 'm.read.private',
       latestEvent?.event_id,
       threadId
     );
-  }, [ct, roomId, threadId, clearNotificationCount, hideActivity]);
+  }, [ct, roomId, threadId, clearNotificationCount, sendReadReceipts]);
 
   return markAsRead;
 };
@@ -93,7 +93,7 @@ export const useMarkMultipleRoomsAsRead = (
   unreadRooms: Set<string>
 ) => {
   const ct = useClient();
-  const [hideActivity] = useSetting('hideActivity');
+  const [sendReadReceipts] = useSetting('sendReadReceipts');
 
   const markAsRead = useCallback(() => {
     rooms.forEach((roomId) => {
@@ -104,7 +104,7 @@ export const useMarkMultipleRoomsAsRead = (
             const latestEvent = getLatestTimelineEvent(ct, roomId, tId);
             ct.readMarker.markAsRead(
               roomId,
-              hideActivity ? 'm.read.private' : 'm.read',
+              sendReadReceipts ? 'm.read' : 'm.read.private',
               latestEvent?.event_id,
               tId
             );
@@ -114,7 +114,7 @@ export const useMarkMultipleRoomsAsRead = (
           const latestEvent = getLatestTimelineEvent(ct, roomId);
           ct.readMarker.markAsRead(
             roomId,
-            hideActivity ? 'm.read.private' : 'm.read',
+            sendReadReceipts ? 'm.read' : 'm.read.private',
             latestEvent?.event_id
           );
         }
@@ -124,12 +124,12 @@ export const useMarkMultipleRoomsAsRead = (
         const latestEvent = getLatestTimelineEvent(ct, roomId);
         ct.readMarker.markAsRead(
           roomId,
-          hideActivity ? 'm.read.private' : 'm.read',
+          sendReadReceipts ? 'm.read' : 'm.read.private',
           latestEvent?.event_id
         );
       }
     });
-  }, [ct, rooms, roomToNotifications, unreadRooms, hideActivity]);
+  }, [ct, rooms, roomToNotifications, unreadRooms, sendReadReceipts]);
 
   return markAsRead;
 };
