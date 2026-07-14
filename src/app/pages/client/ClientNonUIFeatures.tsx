@@ -8,7 +8,7 @@ Please see LICENSE file in root of repository for full details.
 */
 
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useNavigate } from 'react-router-dom';
 import { useSetting } from '../../state/hooks/settings';
 import { roomToNotificationsAtom } from '../../state/room/roomToNotifications';
@@ -16,12 +16,25 @@ import { notificationPermission, setFavicon, tryNotify } from '../../utils/dom';
 import LogoSVG from '../../../../public/res/svg/cinny.svg';
 import LogoUnreadSVG from '../../../../public/res/svg/cinny-unread.svg';
 import LogoHighlightSVG from '../../../../public/res/svg/cinny-highlight.svg';
-import { getRoomsTotalNotifications } from '../../state/hooks/roomNotifications';
+import {
+  getRoomsTotalNotifications,
+  getRoomTotalNotifications,
+} from '../../state/hooks/roomNotifications';
 import { useClient } from '../../hooks/useClient';
 import { getInboxInvitesPath, getInboxNotificationsPath } from '../pathUtils';
 import InviteSound from '../../../../public/sound/invite.ogg';
 import NotificationSound from '../../../../public/sound/notification.ogg';
 import { useSound } from '../../hooks/useSound';
+import { addToastAtom } from '../../state/toast';
+import { ToastContainer } from '../../components/ToastContainer';
+import { useInviteRooms } from '../../hooks/storage/useInviteRooms';
+import { useRoomHeroes } from '../../hooks/storage/useRoomHeros';
+import { useGetRoomName } from '../../hooks/storage/useGetRoomName';
+import { useGetRoomAvatar } from '../../hooks/storage/useGetRoomAvatar';
+import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
+import { useSelectedRoom } from '../../hooks/router/useSelectedRoom';
+import { mxcToHttp } from '../../../client/mxcToHttp';
+import { mDirectAtom } from '../../state/mDirectList';
 
 function SystemEmojiFeature() {
   const [twitterEmoji] = useSetting('twitterEmoji');
@@ -179,6 +192,104 @@ function MessageNotifications() {
   return null;
 }
 
+const toAvatarUrl = (baseUrl: string, mxc: string | undefined, authenticated: boolean) =>
+  mxc ? mxcToHttp(baseUrl, mxc, authenticated).thumbnail({ width: 96, height: 96 }) : undefined;
+
+/** In-app toast for new direct invitations. */
+function InviteToasts() {
+  const ct = useClient();
+  const navigate = useNavigate();
+  const useAuthentication = useMediaAuthentication();
+  const [toastNotifications] = useSetting('toastNotifications');
+  const addToast = useSetAtom(addToastAtom);
+  const invites = useInviteRooms().value;
+  const seenRef = useRef<Set<string>>();
+
+  useEffect(() => {
+    if (!invites) return;
+    const seen = seenRef.current;
+    seenRef.current = new Set(invites.map((invite) => invite.roomId));
+    // the first list is what was already there when the app loaded
+    if (!seen || !toastNotifications) return;
+
+    invites
+      .filter((invite) => !seen.has(invite.roomId) && invite.isDirect)
+      .forEach((invite) => {
+        addToast({
+          title: 'New Invitation',
+          body: `Invitation from ${invite.senderName}`,
+          icon: toAvatarUrl(ct.session.baseUrl, invite.senderAvatar, useAuthentication),
+          colorId: invite.senderId,
+          fallback: invite.senderName,
+          onClick: () => navigate(getInboxInvitesPath()),
+        });
+      });
+  }, [ct, invites, toastNotifications, addToast, navigate, useAuthentication]);
+
+  return null;
+}
+
+/** In-app toast for new messages in direct messages and for mentions. */
+function MessageToasts() {
+  const ct = useClient();
+  const navigate = useNavigate();
+  const useAuthentication = useMediaAuthentication();
+  const [toastNotifications] = useSetting('toastNotifications');
+  const addToast = useSetAtom(addToastAtom);
+  const roomToNotifications = useAtomValue(roomToNotificationsAtom);
+  const mDirects = useAtomValue(mDirectAtom);
+  const selectedRoomId = useSelectedRoom();
+
+  const getRoomHeroes = useRoomHeroes();
+  const getRoomName = useGetRoomName(getRoomHeroes);
+  const getRoomAvatar = useGetRoomAvatar(getRoomHeroes);
+
+  const prevCountsRef = useRef<Map<string, number>>();
+
+  useEffect(() => {
+    const prevCounts = prevCountsRef.current;
+    const counts = new Map<string, number>();
+    roomToNotifications.forEach((n, roomId) => {
+      counts.set(roomId, getRoomTotalNotifications(n).count);
+    });
+    prevCountsRef.current = counts;
+    // the first counts are what was already unread when the app loaded
+    if (!prevCounts || !toastNotifications) return;
+
+    roomToNotifications.forEach((n, roomId) => {
+      const total = getRoomTotalNotifications(n);
+      if (total.count <= (prevCounts.get(roomId) ?? 0)) return;
+      if (roomId === selectedRoomId && document.hasFocus()) return;
+
+      const isDirect = mDirects.has(roomId);
+      if (!isDirect && !total.highlight) return;
+
+      const roomName = getRoomName(roomId) ?? 'Unknown';
+      addToast({
+        title: roomName,
+        body: isDirect ? 'New message' : 'You were mentioned',
+        icon: toAvatarUrl(ct.session.baseUrl, getRoomAvatar(roomId), useAuthentication),
+        colorId: roomId,
+        fallback: roomName,
+        onClick: () => navigate(getInboxNotificationsPath()),
+      });
+    });
+  }, [
+    ct,
+    roomToNotifications,
+    toastNotifications,
+    mDirects,
+    selectedRoomId,
+    getRoomName,
+    getRoomAvatar,
+    addToast,
+    navigate,
+    useAuthentication,
+  ]);
+
+  return null;
+}
+
 export function ClientNonUIFeatures() {
   return (
     <>
@@ -187,6 +298,9 @@ export function ClientNonUIFeatures() {
       <FaviconUpdater />
       <InviteNotifications />
       <MessageNotifications />
+      <InviteToasts />
+      <MessageToasts />
+      <ToastContainer />
     </>
   );
 }
