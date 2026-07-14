@@ -746,6 +746,7 @@ function Activity() {
   const [sendTypingNotifications, setSendTypingNotifications] =
     useSetting('sendTypingNotifications');
   const [sendReadReceipts, setSendReadReceipts] = useSetting('sendReadReceipts');
+  const [sendPresence, setSendPresence] = useSetting('sendPresence');
 
   return (
     <Box direction="Column" gap="100">
@@ -770,6 +771,13 @@ function Activity() {
           after={
             <Switch variant="Primary" value={sendReadReceipts} onChange={setSendReadReceipts} />
           }
+        />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Status updates"
+          description="Send presence updates to the server. If disabled, you will always appear offline."
+          after={<Switch variant="Primary" value={sendPresence} onChange={setSendPresence} />}
         />
       </SequenceCard>
     </Box>

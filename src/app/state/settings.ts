@@ -40,6 +40,7 @@ export interface Settings {
   hideActivity?: boolean;
   sendTypingNotifications: boolean;
   sendReadReceipts: boolean;
+  sendPresence: boolean;
   roomListShowAvatar: boolean;
   roomListByActivity: boolean;
 
@@ -78,6 +79,7 @@ const defaultSettings: Settings = {
   pageZoom: 100,
   sendTypingNotifications: true,
   sendReadReceipts: true,
+  sendPresence: true,
   roomListShowAvatar: false,
   roomListByActivity: false,
 

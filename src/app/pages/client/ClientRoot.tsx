@@ -17,6 +17,7 @@ import { SpecVersions } from './SpecVersions';
 import { AsyncStatus, useAsyncCallback } from '../../hooks/useAsyncCallback';
 import { SyncStatus } from './SyncStatus';
 import { SettingsSync } from '../../components/SettingsSync';
+import { PresenceSync } from '../../components/PresenceSync';
 import { AuthMetadataProvider } from '../../hooks/useAuthMetadata';
 import { initializeClient, InitializeClientResult } from '../../../client/initialize';
 import { ClientContextProvider } from '../../hooks/useClient';
@@ -105,6 +106,8 @@ export function ClientRoot({ children }: ClientRootProps) {
         )}
         {initState.status === AsyncStatus.Success && (
           <ClientContextProvider value={initState.data.ct}>
+            {/* mounted before the sync loop starts, so the first sync already uses the setting */}
+            <PresenceSync />
             <UserDeactivatedGuard>
               <InitialSyncSplashScreen>
                 <SyncStatus />

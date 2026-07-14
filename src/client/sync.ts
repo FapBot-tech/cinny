@@ -15,10 +15,17 @@ import {
 } from 'neurone/lib/matrix-request';
 import { getSync, GetSyncOK } from 'neurone/lib/api/matrix/client/v3/sync';
 import { ObservableValue } from 'neurone/lib/utils/observable';
+import { Presence } from 'neurone/lib/api/types';
 import { ProgressCallback, responseProgress } from './responseProgress';
 import { getInitialSyncFilter, getSyncFilter } from './filter';
 
 type SyncError = Error | MatrixError;
+
+let syncPresence: Presence = 'online';
+/** Presence sent with every sync request; 'offline' stops sync from marking the user online. */
+export const setSyncPresence = (presence: Presence) => {
+  syncPresence = presence;
+};
 
 export type SyncValue = [SyncError, undefined] | [undefined, GetSyncOK] | undefined;
 
@@ -47,6 +54,7 @@ export const createSync = (request: MatrixRequest): [ObservableValue<SyncValue>,
         searchParams: {
           filter: since ? syncFilter : initialSyncFilter,
           full_state: false,
+          set_presence: syncPresence,
           timeout: 30000,
           since,
         },
