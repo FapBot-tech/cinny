@@ -37,6 +37,12 @@ export function SettingsSync() {
         lastSyncedRef.current = remoteJSON;
         const local = settingsRef.current;
         const merged: Settings = { ...local, ...content };
+        if (!loadedRef.current) {
+          // privacy switches on this device win until the first sync with the server is done
+          merged.sendPresence = local.sendPresence;
+          merged.sendTypingNotifications = local.sendTypingNotifications;
+          merged.sendReadReceipts = local.sendReadReceipts;
+        }
         if (JSON.stringify(merged) !== JSON.stringify(local)) setSettings(merged);
       }
     }

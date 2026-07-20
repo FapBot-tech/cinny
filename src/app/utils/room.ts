@@ -67,22 +67,37 @@ export const getRoomIconSrc = (
 ): IconSrc => {
   if (roomType === RoomType.Space) {
     if (joinRule === 'public') return icons.SpaceGlobe;
-    if (joinRule === 'invite' || joinRule === 'knock' || joinRule === 'private') {
+    if (
+      joinRule === 'invite' ||
+      joinRule === 'knock' ||
+      joinRule === 'private' ||
+      joinRule === 'restricted'
+    ) {
       return icons.SpaceLock;
     }
     return icons.Space;
   }
 
   if (roomType === RoomType.Call) {
-    if (joinRule === 'public') return icons.VolumeHighGlobe;
-    if (joinRule === 'invite' || joinRule === 'knock' || joinRule === 'private') {
-      return icons.VolumeHighLock;
+    if (joinRule === 'public') return icons.VolumeHighGlobe ?? icons.VolumeHigh;
+    if (
+      joinRule === 'invite' ||
+      joinRule === 'knock' ||
+      joinRule === 'private' ||
+      joinRule === 'restricted'
+    ) {
+      return icons.VolumeHighLock ?? icons.VolumeHigh;
     }
     return icons.VolumeHigh;
   }
 
   if (joinRule === 'public') return icons.HashGlobe;
-  if (joinRule === 'invite' || joinRule === 'knock' || joinRule === 'private') {
+  if (
+    joinRule === 'invite' ||
+    joinRule === 'knock' ||
+    joinRule === 'private' ||
+    joinRule === 'restricted'
+  ) {
     return icons.HashLock;
   }
   return icons.Hash;
