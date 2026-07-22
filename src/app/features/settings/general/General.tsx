@@ -954,7 +954,6 @@ function Messages() {
   const [legacyUsernameColor, setLegacyUsernameColor] = useSetting('legacyUsernameColor');
   const [mediaAutoLoad, setMediaAutoLoad] = useSetting('mediaAutoLoad');
   const [urlPreview, setUrlPreview] = useSetting('urlPreview');
-  const [encUrlPreview, setEncUrlPreview] = useSetting('encUrlPreview');
   const [showHiddenEvents, setShowHiddenEvents] = useSetting('showHiddenEvents');
 
   return (
@@ -1009,12 +1008,6 @@ function Messages() {
         <SettingTile
           title="Url Preview"
           after={<Switch variant="Primary" value={urlPreview} onChange={setUrlPreview} />}
-        />
-      </SequenceCard>
-      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
-        <SettingTile
-          title="Url Preview in Encrypted Room"
-          after={<Switch variant="Primary" value={encUrlPreview} onChange={setEncUrlPreview} />}
         />
       </SequenceCard>
       <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">

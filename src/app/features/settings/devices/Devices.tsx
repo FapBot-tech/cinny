@@ -12,18 +12,12 @@ import { Box, Text, IconButton, Icon, Icons, Scroll } from 'folds';
 import { Page, PageContent, PageHeader } from '../../../components/page';
 import { SequenceCard } from '../../../components/sequence-card';
 import { SequenceCardStyle } from '../styles.css';
-import { SettingTile } from '../../../components/setting-tile';
-import { useDeviceIds, useDeviceList, useSplitCurrentDevice } from '../../../hooks/useDeviceList';
+import { useDeviceList, useSplitCurrentDevice } from '../../../hooks/useDeviceList';
 import { LocalBackup } from './LocalBackup';
 import { DeviceLogoutBtn, DeviceKeyDetails, DeviceTile, DeviceTilePlaceholder } from './DeviceTile';
-import {
-  DeviceVerificationOptions,
-  VerificationStatusBadge,
-  VerifyCurrentDeviceTile,
-} from './Verification';
+import { VerifyCurrentDeviceTile } from './Verification';
 import {
   useDeviceVerificationStatus,
-  useUnverifiedDeviceCount,
   VerificationStatus,
 } from '../../../hooks/useDeviceVerificationStatus';
 import {
@@ -61,9 +55,6 @@ export function Devices({ requestClose }: DevicesProps) {
     currentDevice?.device_id
   );
 
-  const otherDevicesId = useDeviceIds(otherDevices);
-  const unverifiedDeviceCount = useUnverifiedDeviceCount(ct.session.userId, otherDevicesId);
-
   const defaultSecretStorageKeyId = useSecretStorageDefaultKeyId();
   const defaultSecretStorageKeyContent = useSecretStorageKeyContent(
     defaultSecretStorageKeyId ?? ''
@@ -89,31 +80,6 @@ export function Devices({ requestClose }: DevicesProps) {
         <Scroll hideTrack visibility="Hover">
           <PageContent>
             <Box direction="Column" gap="700">
-              <Box direction="Column" gap="100">
-                <Text size="L400">Security</Text>
-                <SequenceCard
-                  className={SequenceCardStyle}
-                  variant="SurfaceVariant"
-                  direction="Column"
-                  gap="400"
-                >
-                  <SettingTile
-                    title="Device Verification"
-                    description="To verify device identity and grant access to encrypted messages."
-                    after={
-                      <Box gap="200" alignItems="Center">
-                        {crossSigning && (
-                          <VerificationStatusBadge
-                            verificationStatus={verificationStatus}
-                            otherUnverifiedCount={unverifiedDeviceCount}
-                          />
-                        )}
-                        <DeviceVerificationOptions enabled={!!crossSigning} />
-                      </Box>
-                    }
-                  />
-                </SequenceCard>
-              </Box>
               <Box direction="Column" gap="100">
                 <Text size="L400">Current</Text>
                 {currentDevice ? (

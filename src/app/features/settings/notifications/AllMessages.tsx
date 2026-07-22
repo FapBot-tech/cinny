@@ -131,49 +131,10 @@ export function AllMessagesNotifications() {
         gap="400"
       >
         <SettingTile
-          title="1-to-1 Chats (Encrypted)"
-          after={
-            pushRules && (
-              <AllMessagesModeSwitcher
-                pushRules={pushRules}
-                ruleId={PushRuleId.EncryptedDM}
-                encrypted
-                oneToOne
-              />
-            )
-          }
-        />
-      </SequenceCard>
-      <SequenceCard
-        className={SequenceCardStyle}
-        variant="SurfaceVariant"
-        direction="Column"
-        gap="400"
-      >
-        <SettingTile
           title="Rooms"
           after={
             pushRules && (
               <AllMessagesModeSwitcher pushRules={pushRules} ruleId={PushRuleId.Message} />
-            )
-          }
-        />
-      </SequenceCard>
-      <SequenceCard
-        className={SequenceCardStyle}
-        variant="SurfaceVariant"
-        direction="Column"
-        gap="400"
-      >
-        <SettingTile
-          title="Rooms (Encrypted)"
-          after={
-            pushRules && (
-              <AllMessagesModeSwitcher
-                pushRules={pushRules}
-                ruleId={PushRuleId.EncryptedMessage}
-                encrypted
-              />
             )
           }
         />
