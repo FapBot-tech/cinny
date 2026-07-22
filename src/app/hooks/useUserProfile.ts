@@ -38,6 +38,13 @@ export type UserProfile = {
   aboutMe?: string;
 };
 
+/** Gender is stored as a plain string, or by older clients as { gender: string }. */
+const readGender = (profile: unknown, field: string): string | undefined => {
+  const value = ObjectReader.string(profile, field);
+  if (value !== undefined) return value || undefined;
+  return ObjectReader.string(ObjectReader.object(profile, field), 'gender') || undefined;
+};
+
 export const useUserProfileRequest = (
   userId: string,
   request: MatrixRequest
@@ -84,8 +91,8 @@ export const useUserProfileRequest = (
           }))
         : undefined,
       gender:
-        ObjectReader.string(profile, ExtendedProfileField.Gender) ??
-        ObjectReader.string(profile, LEGACY_GENDER_FIELD),
+        readGender(profile, ExtendedProfileField.Gender) ??
+        readGender(profile, LEGACY_GENDER_FIELD),
       aboutMe: ObjectReader.string(profile, ExtendedProfileField.AboutMe),
       biography: bioBody
         ? {

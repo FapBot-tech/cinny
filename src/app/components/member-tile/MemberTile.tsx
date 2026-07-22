@@ -18,6 +18,8 @@ import { useUserPresence } from '../../hooks/useUserPresence';
 import { mxcToHttp } from '../../../client/mxcToHttp';
 import { getMxIdLocalPart } from '../../utils/matrix';
 import { PresenceBadge, AvatarPresence } from '../presence';
+import { useUserProfile } from '../../hooks/useUserProfile';
+import { getGenderAbbreviation, getGenderIcon } from '../../utils/gender';
 
 type MemberTileProps = {
   ct: ClientContext;
@@ -42,6 +44,7 @@ export const MemberTile = as<'button', MemberTileProps>(
     ref
   ) => {
     const presence = useUserPresence(member.userId);
+    const genderId = useUserProfile(member.userId)?.gender;
     const username = getMxIdLocalPart(member.userId);
 
     const name = getName(member.userId);
@@ -58,7 +61,11 @@ export const MemberTile = as<'button', MemberTileProps>(
       <AsMemberTile className={css.MemberTile} {...props} ref={ref}>
         <AvatarPresence
           variant="Surface"
-          badge={presence && <PresenceBadge size="300" presence={presence.presence} />}
+          badge={
+            presence?.presence === 'online' && (
+              <PresenceBadge size="300" presence={presence.presence} />
+            )
+          }
         >
           <Avatar size="300" radii="400">
             <UserAvatar
@@ -71,9 +78,19 @@ export const MemberTile = as<'button', MemberTileProps>(
         </AvatarPresence>
 
         <Box grow="Yes" as="span" direction="Column">
-          <Text as="span" size="T300" truncate>
-            <b>{name}</b>
-          </Text>
+          <Box as="span" alignItems="Center" justifyContent="SpaceBetween" gap="300">
+            <Text as="span" size="T300" truncate>
+              <b>{name}</b>
+            </Text>
+            {genderId && (
+              <Box as="span" shrink="No" alignItems="Center" gap="100">
+                <Text as="span" size="T200" priority="300">
+                  {getGenderAbbreviation(genderId)}
+                </Text>
+                <Icon className={css.GenderIcon} src={getGenderIcon(genderId)} />
+              </Box>
+            )}
+          </Box>
           <Box alignItems="Center" justifyContent="SpaceBetween" gap="100">
             <Text as="span" size="T200" priority="300" truncate>
               @{username}

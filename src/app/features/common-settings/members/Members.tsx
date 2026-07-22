@@ -37,8 +37,6 @@ import { useGetMemberPowerLevel, usePowerLevelsContext } from '../../../hooks/us
 import { VirtualTile } from '../../../components/virtualizer';
 import { MemberTile } from '../../../components/member-tile';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
-import { getMxIdServer } from '../../../utils/matrix';
-import { ServerBadge } from '../../../components/server-badge';
 import { useDebounce } from '../../../hooks/useDebounce';
 import { useAsyncSearch, UseAsyncSearchOptions } from '../../../hooks/useAsyncSearch';
 import { useMembershipFilter, useMembershipFilterMenu } from '../../../hooks/useMemberFilter';
@@ -323,7 +321,6 @@ export function Members({ requestClose }: MembersProps) {
                   const tagOrMember = PLTagOrRoomMember[vItem.index];
 
                   if ('userId' in tagOrMember) {
-                    const server = getMxIdServer(tagOrMember.userId);
                     return (
                       <VirtualTile
                         virtualItem={vItem}
@@ -340,13 +337,6 @@ export function Members({ requestClose }: MembersProps) {
                             getName={membersAPI.getName}
                             getAvatar={membersAPI.getAvatar}
                             useAuthentication={useAuthentication}
-                            after={
-                              server && (
-                                <Box as="span" shrink="No" alignSelf="End">
-                                  <ServerBadge server={server} fill="None" />
-                                </Box>
-                              )
-                            }
                           />
                         </div>
                       </VirtualTile>

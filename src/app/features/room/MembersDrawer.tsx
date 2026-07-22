@@ -7,13 +7,7 @@ https://cinny.in
 Please see LICENSE file in root of repository for full details.
 */
 
-import React, {
-  ChangeEventHandler,
-  MouseEventHandler,
-  useCallback,
-  useMemo,
-  useRef,
-} from 'react';
+import React, { ChangeEventHandler, MouseEventHandler, useCallback, useMemo, useRef } from 'react';
 import {
   Avatar,
   Badge,
@@ -72,20 +66,21 @@ import { usePendingMembers } from '../../hooks/usePendingMembers';
 import { useUserPresence } from '../../hooks/useUserPresence';
 import { AvatarPresence, PresenceBadge } from '../../components/presence';
 import { useUserProfile } from '../../hooks/useUserProfile';
-import { getGenderAbbreviation } from '../../utils/gender';
+import { getGenderAbbreviation, getGenderIcon } from '../../utils/gender';
 
 type MemberDrawerHeaderProps = {
   memberCount: number;
+  label: string;
 };
-function MemberDrawerHeader({ memberCount }: MemberDrawerHeaderProps) {
+function MemberDrawerHeader({ memberCount, label }: MemberDrawerHeaderProps) {
   const setPeopleDrawer = useSetSetting('isPeopleDrawer');
 
   return (
     <Header className={css.MembersDrawerHeader} variant="Background" size="600">
       <Box grow="Yes" alignItems="Center" gap="200">
         <Box grow="Yes" alignItems="Center" gap="200">
-          <Text title={`${memberCount} Members`} size="H5" truncate>
-            {memberCount > 0 ? `${millify(memberCount)} Members` : 'Members'}
+          <Text title={`${memberCount} ${label}`} size="H5" truncate>
+            {memberCount > 0 ? `${millify(memberCount)} ${label}` : label}
           </Text>
         </Box>
         <Box shrink="No" alignItems="Center">
@@ -159,7 +154,11 @@ function MemberItem({
       before={
         <AvatarPresence
           variant="Background"
-          badge={presence && <PresenceBadge size="200" presence={presence.presence} />}
+          badge={
+            presence?.presence === 'online' && (
+              <PresenceBadge size="200" presence={presence.presence} />
+            )
+          }
         >
           <Avatar size="200">
             <UserAvatar
@@ -189,7 +188,7 @@ function MemberItem({
               <Text size="T200" priority="300">
                 {getGenderAbbreviation(genderId)}
               </Text>
-              <Icon className={css.GenderIcon} src={Icons.User} />
+              <Icon className={css.GenderIcon} src={getGenderIcon(genderId)} />
             </Box>
           )}
         </Box>
@@ -296,7 +295,10 @@ export function MembersDrawer() {
       shrink="No"
       direction="Column"
     >
-      <MemberDrawerHeader memberCount={memberCount} />
+      <MemberDrawerHeader
+        memberCount={memberCount}
+        label={membershipFilter.name === 'Joined' ? 'Members' : `${membershipFilter.name} Members`}
+      />
       <Box className={css.MemberDrawerContentBase} grow="Yes">
         <Scroll ref={scrollRef} variant="Background" size="300" visibility="Hover" hideTrack>
           <Box className={css.MemberDrawerContent} direction="Column" gap="200">
