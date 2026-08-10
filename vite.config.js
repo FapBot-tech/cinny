@@ -87,20 +87,20 @@ export default defineConfig({
     vanillaExtractPlugin(),
     wasm(),
     react(),
-    VitePWA({
-      srcDir: 'src',
-      filename: 'sw.ts',
-      strategies: 'injectManifest',
-      injectRegister: false,
-      manifest: false,
-      injectManifest: {
-        injectionPoint: undefined,
-      },
-      devOptions: {
-        enabled: true,
-        type: 'module',
-      },
-    }),
+    // VitePWA({
+    //   srcDir: 'src',
+    //   filename: 'sw.ts',
+    //   strategies: 'injectManifest',
+    //   injectRegister: false,
+    //   manifest: false,
+    //   injectManifest: {
+    //     injectionPoint: undefined,
+    //   },
+    //   devOptions: {
+    //     enabled: true,
+    //     type: 'module',
+    //   },
+    // }),
   ],
   optimizeDeps: {
     exclude: ['@matrix-org/matrix-sdk-crypto-wasm'],
