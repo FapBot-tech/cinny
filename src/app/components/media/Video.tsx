@@ -22,9 +22,9 @@ export const Video = forwardRef<HTMLVideoElement, VideoHTMLAttributes<HTMLVideoE
       return () => window.removeEventListener('message', handler);
     }, [props]);
 
-    const srcDoc = `<html><head><meta name='referrer' content='no-referrer'><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}video{width:100%;height:100%;object-fit:contain;}</style></head><body><video ${controls ? 'controls' : ''} ${
-      autoPlay ? 'autoplay' : ''
-    } ${loop ? 'loop' : ''} ${
+    const srcDoc = `<html><head><meta name='referrer' content='no-referrer'><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}video{width:100%;height:100%;object-fit:contain;}</style></head><body><video ${
+      controls ? 'controls' : ''
+    } ${autoPlay ? 'autoplay' : ''} ${loop ? 'loop' : ''} ${
       muted ? 'muted' : ''
     } playsinline src='${src}'></video><script>const v=document.querySelector('video');v.onloadedmetadata=()=>{window.parent.postMessage('v-loaded','*');window.parent.postMessage({type:'v-dimensions',width:v.videoWidth,height:v.videoHeight},'*');};v.onerror=()=>window.parent.postMessage('v-error','*');</script></body></html>`;
 
@@ -37,7 +37,6 @@ export const Video = forwardRef<HTMLVideoElement, VideoHTMLAttributes<HTMLVideoE
         style={{
           border: 'none',
           aspectRatio,
-          maxHeight: '40vh',
           ...style,
         }}
       />

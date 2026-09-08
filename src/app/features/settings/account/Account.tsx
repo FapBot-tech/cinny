@@ -12,9 +12,9 @@ import { Box, Text, IconButton, Icon, Icons, Scroll } from 'folds';
 import { Page, PageContent, PageHeader } from '../../../components/page';
 import { MatrixId } from './MatrixId';
 import { Profile } from './Profile';
-import { ContactInformation } from './ContactInfo';
 import { IgnoredUserList } from './IgnoredUserList';
 import { ChangePassword } from './ChangePassword';
+import { DeactivateAccount } from './DeactivateAccount';
 
 type AccountProps = {
   requestClose: () => void;
@@ -44,6 +44,7 @@ export function Account({ requestClose }: AccountProps) {
               <MatrixId />
               <ChangePassword />
               <IgnoredUserList />
+              <DeactivateAccount />
             </Box>
           </PageContent>
         </Scroll>

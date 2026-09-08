@@ -133,7 +133,7 @@ function UrlPreview({ body, ts }: UrlPreviewProps) {
   );
 }
 
-const VIDEO_URL_REG = /https?:\/\/[^\s]+\.(mp4|webm)(\?[^\s]*)?/gi;
+const VIDEO_URL_REG = /https?:\/\/[^\s]+\.(mp4|webm|mov|avi)(\?[^\s]*)?/gi;
 
 /**
  * Plays linked .mp4/.webm files inline (when media auto-load is on) and
