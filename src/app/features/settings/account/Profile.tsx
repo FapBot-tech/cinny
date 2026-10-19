@@ -64,7 +64,7 @@ import { useCapabilities } from '../../../hooks/useCapabilities';
 import { useClient } from '../../../hooks/useClient';
 import { mxcToHttp } from '../../../../client/mxcToHttp';
 import { useAccountData } from '../../../hooks/storage/useAccountData';
-import { AccountDataType } from '../../../../types/matrix/accountData';
+import { AboutMeHistoryContent, AccountDataType } from '../../../../types/matrix/accountData';
 import {
   ExtendedProfileField,
   useSetExtendedProfileField,
@@ -236,6 +236,8 @@ function ProfileAvatar({ profile, userId }: ProfileProps) {
   );
 }
 
+// Kept for later: display name editing is hidden in this fork.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
 function ProfileDisplayName({ profile, userId }: ProfileProps) {
   const ct = useClient();
   const capabilities = useCapabilities();
@@ -508,8 +510,32 @@ function ProfileAboutMe({ profile }: { profile?: UserProfile }) {
     ExtendedProfileField.AboutMe,
     'aboutMe'
   );
+  const ct = useClient();
+  const historyEvent = useAccountData(AccountDataType.CinnyAboutMeHistory);
   const [changeState, changeAboutMe] = useAsyncCallback(
-    useCallback((text: string) => saveAboutMe(text.trim() || undefined), [saveAboutMe])
+    useCallback(
+      async (text: string) => {
+        const newAboutMe = text.trim() || undefined;
+        // Push the previous text into history before replacing it
+        if (defaultAboutMe && defaultAboutMe !== newAboutMe) {
+          const historyContent = historyEvent.value?.content as
+            | Partial<AboutMeHistoryContent>
+            | undefined;
+          const history = Array.isArray(historyContent?.history) ? historyContent.history : [];
+          const body: AboutMeHistoryContent = {
+            history: [...history, { aboutMe: defaultAboutMe, replacedTs: Date.now() }],
+          };
+          await ct.requestAuthJSON(
+            putAccountData({
+              pathParams: { userId: ct.session.userId, type: AccountDataType.CinnyAboutMeHistory },
+              body,
+            })
+          );
+        }
+        await saveAboutMe(newAboutMe);
+      },
+      [ct, saveAboutMe, defaultAboutMe, historyEvent]
+    )
   );
   const changingAboutMe = changeState.status === AsyncStatus.Loading;
 

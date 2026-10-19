@@ -147,9 +147,12 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
     const { uploadItems, addUploadItems, removeUploadItem, updateUploadMetadata, dropUploads } =
       useUploadItems(threadId);
     useEffect(() => setUploadBoard(true), [uploadItems]); // open upload board so items start uploading in UploadCard
+    // File uploads are blocked in direct messages
+    const uploadsBlocked = direct;
     const { pickFile, handlePaste, dropZoneVisible } = useUploadItemPicker(
       fileDropContainerRef,
-      addUploadItems
+      addUploadItems,
+      uploadsBlocked
     );
 
     const uploadsAtom = useUploadsAtom(uploadItems);
@@ -444,14 +447,16 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
             )
           }
           before={
-            <IconButton
-              onClick={() => pickFile('*')}
-              variant="SurfaceVariant"
-              size="300"
-              radii="300"
-            >
-              <Icon src={Icons.PlusCircle} />
-            </IconButton>
+            !uploadsBlocked && (
+              <IconButton
+                onClick={() => pickFile('*')}
+                variant="SurfaceVariant"
+                size="300"
+                radii="300"
+              >
+                <Icon src={Icons.PlusCircle} />
+              </IconButton>
+            )
           }
           after={
             <>

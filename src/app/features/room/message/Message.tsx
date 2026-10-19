@@ -1402,16 +1402,14 @@ export const Message = as<'div', MessageProps>(
                     <MessageCopyLinkItem eventId={event.event_id} onClose={closeMenu} />
                     {canPinEvent && <MessagePinItem eventId={event.event_id} onClose={closeMenu} />}
                   </Box>
-                  {((!redacted && canDelete) || event.sender !== ct.session.userId) && (
+                  {!redacted && (
                     <>
                       <Line size="300" />
                       <Box direction="Column" gap="100" className={css.MessageMenuGroup}>
-                        {!redacted && canDelete && (
+                        {canDelete && (
                           <MessageDeleteItem eventId={event.event_id} onClose={closeMenu} />
                         )}
-                        {event.sender !== ct.session.userId && (
-                          <MessageReportItem eventId={event.event_id} onClose={closeMenu} />
-                        )}
+                        <MessageReportItem eventId={event.event_id} onClose={closeMenu} />
                       </Box>
                     </>
                   )}
@@ -1500,7 +1498,8 @@ export const Event = as<'div', EventProps>(
     },
     ref
   ) => {
-    const ct = useClient();
+    // state events (room changes) share this component but cannot be reported
+    const stateEvent = 'state_key' in event;
     const [hover, setHover] = useState(false);
     const { hoverProps } = useHover({ onHoverChange: setHover });
     const { focusWithinProps } = useFocusWithin({ onFocusWithinChange: setHover });
@@ -1574,14 +1573,14 @@ export const Event = as<'div', EventProps>(
                           )}
                           <MessageCopyLinkItem eventId={event.event_id} onClose={closeMenu} />
                         </Box>
-                        {((!redacted && canDelete) || event.sender !== ct.session.userId) && (
+                        {!redacted && (canDelete || !stateEvent) && (
                           <>
                             <Line size="300" />
                             <Box direction="Column" gap="100" className={css.MessageMenuGroup}>
-                              {!redacted && canDelete && (
+                              {canDelete && (
                                 <MessageDeleteItem eventId={event.event_id} onClose={closeMenu} />
                               )}
-                              {event.sender !== ct.session.userId && (
+                              {!stateEvent && (
                                 <MessageReportItem eventId={event.event_id} onClose={closeMenu} />
                               )}
                             </Box>

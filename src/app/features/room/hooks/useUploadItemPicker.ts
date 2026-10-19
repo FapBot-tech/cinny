@@ -20,13 +20,16 @@ import { useClient } from '../../../hooks/useClient';
 
 export const useUploadItemPicker = (
   dropAreaRef: RefObject<HTMLElement>,
-  onPick: (uploadItems: UploadItem[]) => void
+  onPick: (uploadItems: UploadItem[]) => void,
+  /** When set, picked, pasted and dropped files are ignored. */
+  disabled?: boolean
 ) => {
   const ct = useClient();
   const roomId = useRoom();
 
   const handleFiles = useCallback(
     async (files: File[]) => {
+      if (disabled) return;
       const safeFiles = files.map(safeFile);
       const uploadItems: UploadItem[] = [];
 
@@ -56,7 +59,7 @@ export const useUploadItemPicker = (
       }
       onPick(uploadItems);
     },
-    [roomId, ct, onPick]
+    [roomId, ct, onPick, disabled]
   );
 
   const pickFile = useFilePicker(handleFiles, true);
@@ -66,6 +69,6 @@ export const useUploadItemPicker = (
   return {
     pickFile,
     handlePaste,
-    dropZoneVisible,
+    dropZoneVisible: dropZoneVisible && !disabled,
   };
 };

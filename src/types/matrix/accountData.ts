@@ -39,6 +39,7 @@ export enum AccountDataType {
   CinnyGender = 'in.cinny.gender',
   /** Own "About me", also published as an extended profile field of the same name. */
   CinnyAboutMe = 'in.cinny.about_me',
+  CinnyAboutMeHistory = 'in.cinny.about_me_history',
 
   PoniesUserEmotes = 'im.ponies.user_emotes',
   PoniesEmoteRooms = 'im.ponies.emote_rooms',
@@ -117,3 +118,13 @@ export enum ConditionKind {
   CallStarted = 'call_started',
   CallStartedPrefix = 'org.matrix.msc3914.call_started',
 }
+
+export type AboutMeHistoryEntry = {
+  aboutMe: string;
+  /** Timestamp (ms) at which this text was replaced */
+  replacedTs: number;
+};
+
+export type AboutMeHistoryContent = {
+  history: AboutMeHistoryEntry[];
+};
