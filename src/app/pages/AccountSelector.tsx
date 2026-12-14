@@ -8,7 +8,7 @@ Please see LICENSE file in root of repository for full details.
 */
 
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Avatar, Badge, Box, Button, config, Icon, Icons, Text } from 'folds';
+import { Avatar, Badge, Box, config, Icon, Icons, Text } from 'folds';
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAtom, useAtomValue } from 'jotai';
 import { AuthLayout, AuthLogo } from '../components/auth-layout';
@@ -33,7 +33,6 @@ import {
   setAfterLoginRedirectPath,
 } from './afterLoginRedirectPath';
 import { getLastActiveUserId, Session, setLastActiveUserId } from '../../client/sessions';
-import { OrDivider } from '../components/OrDivider';
 import { getAuthJSONRequest } from '../../client/request';
 import { useUserProfileRequest } from '../hooks/useUserProfile';
 import { mxcToHttp } from '../../client/mxcToHttp';
@@ -127,7 +126,6 @@ function AccountCard({ session }: { session: Session }) {
 
 export function AccountSelector() {
   useUnauthThemeManager();
-  const navigate = useNavigate();
 
   const sessions = useSessions();
   useSessionRequest(sessions);
@@ -159,20 +157,6 @@ export function AccountSelector() {
           {sessions.map((session) => (
             <AccountCard key={session.userId} session={session} />
           ))}
-        </Box>
-        <OrDivider />
-        <Box direction="Column" gap="300">
-          <Button
-            type="button"
-            variant="Primary"
-            size="500"
-            before={<Icon size="400" src={Icons.Plus} />}
-            onClick={() => navigate(getLoginPath())}
-          >
-            <Text as="span" size="B500">
-              Add Account
-            </Text>
-          </Button>
         </Box>
         <span data-spacing-node />
         <Text size="T300" align="Center">

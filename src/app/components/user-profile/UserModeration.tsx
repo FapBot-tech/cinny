@@ -42,7 +42,6 @@ import { useClient } from '../../hooks/useClient';
 import { getIgnoredUsersContent, useIgnoredUsers } from '../../hooks/useIgnoredUsers';
 import { AccountDataType } from '../../../types/matrix/accountData';
 import { stopPropagation } from '../../utils/keyboard';
-import { getMxIdLocalPart } from '../../utils/matrix';
 
 type UserKickAlertProps = {
   reason?: string;
@@ -373,26 +372,6 @@ export function UserModeration({ userId, canKick, canBan, canInvite }: UserModer
           >
             <Text style={{ flexGrow: 1 }} size="B300">
               Invite to Room
-            </Text>
-          </MenuItem>
-        )}
-        {canKick && (
-          <MenuItem
-            style={{ flexGrow: 1 }}
-            size="300"
-            variant="Secondary"
-            fill="None"
-            radii="300"
-            after={<Icon size="50" src={Icons.External} />}
-            onClick={() =>
-              window.open(
-                `https://moderation.faprealm.com/chat_user/${getMxIdLocalPart(userId)}`,
-                '_blank'
-              )
-            }
-          >
-            <Text style={{ flexGrow: 1 }} size="B300">
-              FapBot
             </Text>
           </MenuItem>
         )}

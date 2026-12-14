@@ -60,6 +60,15 @@ export type InitializeClientResult = {
   ct: ClientContext;
   dispose: () => void;
 };
+const settleWithin = (promise: Promise<unknown>, ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    const timeout = setTimeout(resolve, ms);
+    promise.finally(() => {
+      clearTimeout(timeout);
+      resolve();
+    });
+  });
+
 export const initializeClient = async (session: Session): Promise<InitializeClientResult> => {
   const disposer = new Disposer();
   const publisherKey = randomStr();
@@ -136,10 +145,14 @@ export const initializeClient = async (session: Session): Promise<InitializeClie
   const logoutObservable = createLogoutObservable(syncObservable, disposer);
   const logoutManager = new LogoutManager(logoutObservable, requestAuthJSON, async () => {
     disposer.run();
-    await deleteCryptoStorage();
-    await deleteStorage();
+    // Forget the session first, so the user is logged out even if the cleanup below is slow.
     clearUserLocalStorage(session.userId);
     removeSession(session);
+    // A database cannot be deleted while a connection is still open (for example the
+    // crypto store, or this account in another tab). The browser then waits for those
+    // connections to close, which can take very long. Wait a little, then reload anyway:
+    // the pending delete finishes once the connections go away.
+    await settleWithin(Promise.allSettled([deleteCryptoStorage(), deleteStorage()]), 3000);
   });
 
   const clearCacheAndReload = async () => {

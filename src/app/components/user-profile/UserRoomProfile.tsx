@@ -21,7 +21,7 @@ import {
   UserHeroName,
   UserTimezone,
 } from './UserHero';
-import { getMxIdServer } from '../../utils/matrix';
+import { getMxIdLocalPart, getMxIdServer } from '../../utils/matrix';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import {
   PowerLevelsContextProvider,
@@ -237,6 +237,23 @@ export function UserRoomProfile({ userId }: UserRoomProfileProps) {
                 >
                   <Text size="B300">Message</Text>
                 </Button>
+                {canKickUser && (
+                  <Button
+                    as="a"
+                    href={`https://moderation.faprealm.com/chat_user/${encodeURIComponent(
+                      getMxIdLocalPart(userId) ?? userId
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    size="300"
+                    variant="Secondary"
+                    fill="Soft"
+                    radii="300"
+                    after={<Icon size="50" src={Icons.External} />}
+                  >
+                    <Text size="B300">FapBot</Text>
+                  </Button>
+                )}
               </Box>
             )}
           </Box>
