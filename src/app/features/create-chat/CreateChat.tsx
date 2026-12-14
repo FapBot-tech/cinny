@@ -7,7 +7,7 @@ https://cinny.in
 Please see LICENSE file in root of repository for full details.
 */
 
-import { Box, Button, color, config, Icon, Icons, Input, Spinner, Switch, Text } from 'folds';
+import { Box, Button, color, Icon, Icons, Input, Spinner, Text } from 'folds';
 import React, { FormEventHandler, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -20,8 +20,6 @@ import {
   postCreateRoom,
   PostCreateRoomOK,
 } from 'neurone/lib/api/matrix/client/v3/createRoom';
-import { SettingTile } from '../../components/setting-tile';
-import { SequenceCard } from '../../components/sequence-card';
 import { addRoomIdToMDirect, isUserId } from '../../utils/matrix';
 import { AsyncStatus, useAsyncCallback } from '../../hooks/useAsyncCallback';
 import { ErrorCode } from '../../cs-errorcode';
@@ -40,7 +38,6 @@ export function CreateChat({ defaultUserId }: CreateChatProps) {
   const alive = useAlive();
   const navigate = useNavigate();
 
-  const [_, setEncryption] = useState(true);
   const encryption = false; // Permanently disable encryption for direct chats
   const [invalidUserId, setInvalidUserId] = useState(false);
 

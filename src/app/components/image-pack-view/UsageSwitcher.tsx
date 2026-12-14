@@ -15,7 +15,6 @@ import { stopPropagation } from '../../utils/keyboard';
 
 export const useUsageStr = (): ((usage: ImageUsage[]) => string) => {
   const getUsageStr = (usage: ImageUsage[]): string => {
-    const sticker = usage.includes(ImageUsage.Sticker);
     const emoticon = usage.includes(ImageUsage.Emoticon);
 
     if (emoticon) return 'Emoji';

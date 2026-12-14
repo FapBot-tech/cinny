@@ -40,85 +40,6 @@ type ChangePasswordData = {
   logoutDevices: boolean;
 };
 
-export function ChangePassword() {
-  const [showDialog, setShowDialog] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const capabilities = useCapabilities();
-
-  // Check if password change is disabled by server capabilities
-  const disableChangePassword = capabilities['m.change_password']?.enabled === false;
-
-  const handleOpenDialog = () => setShowDialog(true);
-  const handleCloseDialog = () => {
-    setShowDialog(false);
-    setShowSuccess(false);
-  };
-  const handleSuccess = () => {
-    setShowDialog(false);
-    setShowSuccess(true);
-  };
-
-  if (disableChangePassword) {
-    return (
-      <>
-        <Box direction="Column" gap="100">
-          <Text size="L400">Account Security</Text>
-          <SequenceCard
-            className={SequenceCardStyle}
-            variant="SurfaceVariant"
-            direction="Column"
-            gap="400"
-          >
-            <SettingTile
-              title="Password"
-              description="Contact your homeserver's administrator to change your password."
-              after={
-                <Button size="400" variant="Secondary" fill="Soft" outlined radii="300" disabled>
-                  <Text size="B400">Change</Text>
-                </Button>
-              }
-            />
-          </SequenceCard>
-        </Box>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <Box direction="Column" gap="100">
-        <Text size="L400">Account Security</Text>
-        <SequenceCard
-          className={SequenceCardStyle}
-          variant="SurfaceVariant"
-          direction="Column"
-          gap="400"
-        >
-          <SettingTile
-            title="Password"
-            description="Credentials used to sign into your account"
-            after={
-              <Button
-                size="400"
-                variant="Secondary"
-                fill="Soft"
-                outlined
-                radii="300"
-                onClick={handleOpenDialog}
-              >
-                <Text size="B400">Change</Text>
-              </Button>
-            }
-          />
-        </SequenceCard>
-      </Box>
-
-      {showDialog && <ChangePasswordForm onCancel={handleCloseDialog} onSuccess={handleSuccess} />}
-      {showSuccess && <ChangePasswordSuccess onClose={handleCloseDialog} />}
-    </>
-  );
-}
-
 function ChangePasswordForm({ onCancel, onSuccess }: ChangePasswordFormProps) {
   const ct = useClient();
   const [formData, setFormData] = useState<ChangePasswordData | null>(null);
@@ -364,5 +285,82 @@ function ChangePasswordSuccess({ onClose }: { onClose: () => void }) {
         </FocusTrap>
       </OverlayCenter>
     </Overlay>
+  );
+}
+
+export function ChangePassword() {
+  const [showDialog, setShowDialog] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const capabilities = useCapabilities();
+
+  // Check if password change is disabled by server capabilities
+  const disableChangePassword = capabilities['m.change_password']?.enabled === false;
+
+  const handleOpenDialog = () => setShowDialog(true);
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setShowSuccess(false);
+  };
+  const handleSuccess = () => {
+    setShowDialog(false);
+    setShowSuccess(true);
+  };
+
+  if (disableChangePassword) {
+    return (
+      <Box direction="Column" gap="100">
+        <Text size="L400">Account Security</Text>
+        <SequenceCard
+          className={SequenceCardStyle}
+          variant="SurfaceVariant"
+          direction="Column"
+          gap="400"
+        >
+          <SettingTile
+            title="Password"
+            description="Contact your homeserver's administrator to change your password."
+            after={
+              <Button size="400" variant="Secondary" fill="Soft" outlined radii="300" disabled>
+                <Text size="B400">Change</Text>
+              </Button>
+            }
+          />
+        </SequenceCard>
+      </Box>
+    );
+  }
+
+  return (
+    <>
+      <Box direction="Column" gap="100">
+        <Text size="L400">Account Security</Text>
+        <SequenceCard
+          className={SequenceCardStyle}
+          variant="SurfaceVariant"
+          direction="Column"
+          gap="400"
+        >
+          <SettingTile
+            title="Password"
+            description="Credentials used to sign into your account"
+            after={
+              <Button
+                size="400"
+                variant="Secondary"
+                fill="Soft"
+                outlined
+                radii="300"
+                onClick={handleOpenDialog}
+              >
+                <Text size="B400">Change</Text>
+              </Button>
+            }
+          />
+        </SequenceCard>
+      </Box>
+
+      {showDialog && <ChangePasswordForm onCancel={handleCloseDialog} onSuccess={handleSuccess} />}
+      {showSuccess && <ChangePasswordSuccess onClose={handleCloseDialog} />}
+    </>
   );
 }

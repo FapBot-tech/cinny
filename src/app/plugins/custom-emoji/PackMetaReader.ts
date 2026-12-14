@@ -36,6 +36,7 @@ export class PackMetaReader {
     return undefined;
   }
 
+  // eslint-disable-next-line class-methods-use-this
   get usage(): ImageUsage[] {
     return [ImageUsage.Emoticon];
   }

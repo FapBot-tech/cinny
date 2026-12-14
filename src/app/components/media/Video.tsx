@@ -1,8 +1,8 @@
 import React, { VideoHTMLAttributes, forwardRef, useEffect } from 'react';
-import classNames from 'classnames';
-import * as css from './media.css';
 
+// The iframe player has no <video> element, so the forwarded ref is not attached.
 export const Video = forwardRef<HTMLVideoElement, VideoHTMLAttributes<HTMLVideoElement>>(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   ({ className, style, src, controls, autoPlay, loop, muted, ...props }, ref) => {
     const [aspectRatio, setAspectRatio] = React.useState<string | number>('16/9');
 

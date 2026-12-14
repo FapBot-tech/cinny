@@ -23,10 +23,8 @@ import {
   InboxTab,
   ExploreTab,
   SettingsTab,
-  UnverifiedTab,
   SearchTab,
 } from './sidebar';
-import { CreateTab } from './sidebar/CreateTab';
 
 export function SidebarNav() {
   const scrollRef = useRef<HTMLDivElement>(null);
