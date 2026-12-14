@@ -33,11 +33,22 @@ export type IEmojiGroup = {
   emojis: IEmoji[];
 };
 
+// Local overrides on top of emojibase data: use international naming for football.
+const shortcodeOverrides: Record<string, string[]> = {
+  '26BD': ['football', 'soccer', 'soccer_ball'],
+  '1F3C8': ['american_football', 'hand_egg'],
+};
+
+const labelOverrides: Record<string, string> = {
+  '26BD': 'football',
+  '1F3C8': 'american football',
+};
+
 export const getShortcodesFor = (hexcode: string): string[] | string | undefined =>
-  joypixels[hexcode] || emojibase[hexcode];
+  shortcodeOverrides[hexcode] || joypixels[hexcode] || emojibase[hexcode];
 
 export const getShortcodeFor = (hexcode: string): string | undefined => {
-  const shortcode = joypixels[hexcode] || emojibase[hexcode];
+  const shortcode = getShortcodesFor(hexcode);
   return Array.isArray(shortcode) ? shortcode[0] : shortcode;
 };
 
@@ -111,6 +122,7 @@ emojisData.forEach((emoji) => {
 
   const em: IEmoji = {
     ...emoji,
+    label: labelOverrides[emoji.hexcode] ?? emoji.label,
     shortcode: Array.isArray(myShortCodes) ? myShortCodes[0] : myShortCodes,
     shortcodes: Array.isArray(myShortCodes) ? myShortCodes : emoji.shortcodes,
   };
