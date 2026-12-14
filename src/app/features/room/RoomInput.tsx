@@ -34,6 +34,7 @@ import {
   config,
 } from 'folds';
 import { useAccountSuspended } from '../../hooks/useAccountSuspended';
+import { useIsAdmin } from '../../hooks/useIsAdmin';
 
 import {
   CustomEditor,
@@ -147,8 +148,9 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
     const { uploadItems, addUploadItems, removeUploadItem, updateUploadMetadata, dropUploads } =
       useUploadItems(threadId);
     useEffect(() => setUploadBoard(true), [uploadItems]); // open upload board so items start uploading in UploadCard
-    // File uploads are blocked in direct messages
-    const uploadsBlocked = direct;
+    // File uploads are blocked in direct messages, except for admins
+    const isAdmin = useIsAdmin();
+    const uploadsBlocked = direct && !isAdmin;
     const { pickFile, handlePaste, dropZoneVisible } = useUploadItemPicker(
       fileDropContainerRef,
       addUploadItems,
