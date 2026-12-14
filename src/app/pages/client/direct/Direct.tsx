@@ -20,17 +20,26 @@ import {
   Avatar,
   Box,
   Button,
+  Dialog,
+  Header,
   Icon,
   IconButton,
   Icons,
   Menu,
   MenuItem,
+  Overlay,
+  OverlayBackdrop,
+  OverlayCenter,
   PopOut,
   RectCords,
+  Spinner,
   Text,
+  color,
   config,
   toRem,
 } from 'folds';
+import { postLeave } from 'neurone/lib/api/matrix/client/v3/rooms';
+import { parseMatrixResp } from 'neurone/lib/matrix-request';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import FocusTrap from 'focus-trap-react';
 import { useNavigate } from 'react-router-dom';
@@ -76,47 +85,188 @@ import { unreadRoomsAtom } from '../../../state/room/roomToUnread';
 import { useRoomsUnread } from '../../../state/hooks/unread';
 import { useRoomsLatestEvent } from '../../../hooks/useRoomsLatestEvent';
 import { useMarkMultipleRoomsAsRead } from '../../../hooks/useMarkAsRead';
+import { AsyncStatus, useAsyncCallback } from '../../../hooks/useAsyncCallback';
+import { rateLimitedActions } from '../../../utils/matrix';
+import { deleteJoinRooms } from '../../../../client/syncWriter/utils';
+
+/**
+ * A DM is abandoned when we are the only joined member left and nobody else is
+ * invited: the other person has left (or rejected the invite, or was banned).
+ * Uses the server-provided room summary counts, so it works with lazy-loaded members.
+ */
+const useAbandonedDirects = (directs: string[]): string[] => {
+  const ct = useClient();
+  const roomToSummary = useObservableValue(ct.roomToSummary);
+  return useMemo(
+    () =>
+      directs.filter((roomId) => {
+        const summary = roomToSummary.get(roomId);
+        if (!summary) return false;
+        const joined = summary['m.joined_member_count'];
+        const invited = summary['m.invited_member_count'] ?? 0;
+        return joined !== undefined && joined <= 1 && invited === 0;
+      }),
+    [directs, roomToSummary]
+  );
+};
+
+type LeaveAbandonedDirectsPromptProps = {
+  roomIds: string[];
+  onClose: () => void;
+};
+function LeaveAbandonedDirectsPrompt({ roomIds, onClose }: LeaveAbandonedDirectsPromptProps) {
+  const ct = useClient();
+  const [leaveState, leaveAll] = useAsyncCallback(
+    useCallback(async () => {
+      let failed = false;
+      await rateLimitedActions(roomIds, async (roomId) => {
+        const response = await ct.requestAuthJSON(postLeave({ pathParams: { roomId } }));
+        const [err] = await parseMatrixResp(response);
+        if (err) {
+          if (err.status !== 429) failed = true;
+          return err;
+        }
+        deleteJoinRooms(ct, [roomId]);
+        return undefined;
+      });
+      if (failed) throw new Error('Failed to leave some direct messages!');
+    }, [ct, roomIds])
+  );
+  const leaving = leaveState.status === AsyncStatus.Loading;
+  const done = leaveState.status === AsyncStatus.Success;
+  const count = roomIds.length;
+
+  return (
+    <Overlay open backdrop={<OverlayBackdrop />}>
+      <OverlayCenter>
+        <FocusTrap
+          focusTrapOptions={{
+            initialFocus: false,
+            onDeactivate: onClose,
+            clickOutsideDeactivates: !leaving,
+            escapeDeactivates: stopPropagation,
+          }}
+        >
+          <Dialog variant="Surface">
+            <Header
+              style={{
+                padding: `0 ${config.space.S200} 0 ${config.space.S400}`,
+                borderBottomWidth: config.borderWidth.B300,
+              }}
+              variant="Surface"
+              size="500"
+            >
+              <Box grow="Yes">
+                <Text size="H4">Leave Abandoned DMs</Text>
+              </Box>
+              <IconButton size="300" onClick={onClose} radii="300" disabled={leaving}>
+                <Icon src={Icons.Cross} />
+              </IconButton>
+            </Header>
+            <Box style={{ padding: config.space.S400 }} direction="Column" gap="400">
+              <Box direction="Column" gap="200">
+                <Text priority="400">
+                  {done
+                    ? `Left ${count} direct message${count === 1 ? '' : 's'}.`
+                    : `Leave ${count} direct message${
+                        count === 1 ? '' : 's'
+                      } where the other person has already left?`}
+                </Text>
+                {leaveState.status === AsyncStatus.Error && (
+                  <Text style={{ color: color.Critical.Main }} size="T300">
+                    Failed to leave some direct messages!
+                  </Text>
+                )}
+              </Box>
+              {done ? (
+                <Button variant="Secondary" onClick={onClose}>
+                  <Text size="B400">Close</Text>
+                </Button>
+              ) : (
+                <Button
+                  variant="Critical"
+                  onClick={leaving || count === 0 ? undefined : leaveAll}
+                  before={
+                    leaving ? <Spinner fill="Solid" variant="Critical" size="200" /> : undefined
+                  }
+                  aria-disabled={leaving || count === 0}
+                >
+                  <Text size="B400">{leaving ? 'Leaving...' : 'Leave'}</Text>
+                </Button>
+              )}
+            </Box>
+          </Dialog>
+        </FocusTrap>
+      </OverlayCenter>
+    </Overlay>
+  );
+}
 
 type DirectMenuProps = {
   requestClose: () => void;
+  onLeaveAbandoned: (roomIds: string[]) => void;
 };
-const DirectMenu = forwardRef<HTMLDivElement, DirectMenuProps>(({ requestClose }, ref) => {
-  const directRooms = useDirectRooms();
+const DirectMenu = forwardRef<HTMLDivElement, DirectMenuProps>(
+  ({ requestClose, onLeaveAbandoned }, ref) => {
+    const directRooms = useDirectRooms();
+    const abandonedRooms = useAbandonedDirects(directRooms);
 
-  const roomToNotifications = useRoomsNotifications(directRooms, roomToNotificationsAtom);
-  const notifications = useRoomsTotalNotifications(roomToNotifications);
-  const unreadRooms = useRoomsUnread(directRooms, unreadRoomsAtom);
+    const roomToNotifications = useRoomsNotifications(directRooms, roomToNotificationsAtom);
+    const notifications = useRoomsTotalNotifications(roomToNotifications);
+    const unreadRooms = useRoomsUnread(directRooms, unreadRoomsAtom);
 
-  const unreadOrNotification = (notifications && notifications.count > 0) || unreadRooms.size > 0;
+    const unreadOrNotification = (notifications && notifications.count > 0) || unreadRooms.size > 0;
 
-  const markAsRead = useMarkMultipleRoomsAsRead(directRooms, roomToNotifications, unreadRooms);
+    const markAsRead = useMarkMultipleRoomsAsRead(directRooms, roomToNotifications, unreadRooms);
 
-  const handleMarkAsRead = () => {
-    markAsRead();
-    requestClose();
-  };
+    const handleMarkAsRead = () => {
+      markAsRead();
+      requestClose();
+    };
 
-  return (
-    <Menu ref={ref} style={{ maxWidth: toRem(160), width: '100vw' }}>
-      <Box direction="Column" gap="100" style={{ padding: config.space.S100 }}>
-        <MenuItem
-          onClick={unreadOrNotification ? handleMarkAsRead : undefined}
-          size="300"
-          after={<Icon size="100" src={Icons.CheckTwice} />}
-          radii="300"
-          aria-disabled={!unreadOrNotification}
-        >
-          <Text style={{ flexGrow: 1 }} as="span" size="T300" truncate>
-            Mark as Read
-          </Text>
-        </MenuItem>
-      </Box>
-    </Menu>
-  );
-});
+    const handleLeaveAbandoned = () => {
+      if (abandonedRooms.length === 0) return;
+      onLeaveAbandoned(abandonedRooms);
+      requestClose();
+    };
+
+    return (
+      <Menu ref={ref} style={{ maxWidth: toRem(200), width: '100vw' }}>
+        <Box direction="Column" gap="100" style={{ padding: config.space.S100 }}>
+          <MenuItem
+            onClick={unreadOrNotification ? handleMarkAsRead : undefined}
+            size="300"
+            after={<Icon size="100" src={Icons.CheckTwice} />}
+            radii="300"
+            aria-disabled={!unreadOrNotification}
+          >
+            <Text style={{ flexGrow: 1 }} as="span" size="T300" truncate>
+              Mark as Read
+            </Text>
+          </MenuItem>
+          <MenuItem
+            onClick={handleLeaveAbandoned}
+            size="300"
+            variant="Critical"
+            fill="None"
+            after={<Icon size="100" src={Icons.ArrowGoLeft} />}
+            radii="300"
+            aria-disabled={abandonedRooms.length === 0}
+          >
+            <Text style={{ flexGrow: 1 }} as="span" size="T300" truncate>
+              Leave Abandoned DMs
+              {abandonedRooms.length > 0 ? ` (${abandonedRooms.length})` : ''}
+            </Text>
+          </MenuItem>
+        </Box>
+      </Menu>
+    );
+  }
+);
 
 function DirectHeader() {
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
+  const [leaveRoomIds, setLeaveRoomIds] = useState<string[]>();
 
   const handleOpenMenu: MouseEventHandler<HTMLButtonElement> = (evt) => {
     const cords = evt.currentTarget.getBoundingClientRect();
@@ -159,10 +309,19 @@ function DirectHeader() {
               escapeDeactivates: stopPropagation,
             }}
           >
-            <DirectMenu requestClose={() => setMenuAnchor(undefined)} />
+            <DirectMenu
+              requestClose={() => setMenuAnchor(undefined)}
+              onLeaveAbandoned={setLeaveRoomIds}
+            />
           </FocusTrap>
         }
       />
+      {leaveRoomIds && (
+        <LeaveAbandonedDirectsPrompt
+          roomIds={leaveRoomIds}
+          onClose={() => setLeaveRoomIds(undefined)}
+        />
+      )}
     </>
   );
 }
